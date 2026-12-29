@@ -1,0 +1,10 @@
+---
+import StatePage from '../../../../../components/StatePage.astro';
+import { statesOf, type State, type CountryCode } from '../../../../../data/cities.ts';
+import { COUNTRY_SLUG } from '../../../../../lib/routes.ts';
+export function getStaticPaths() {
+  return (["DE","AT","CH"] as CountryCode[]).flatMap((cc) => statesOf(cc).map((s) => ({ params: { country: COUNTRY_SLUG[cc].tr, state: s.slug }, props: { state: s } })));
+}
+const { state } = Astro.props as { state: State };
+---
+<StatePage lang="tr" state={state} />

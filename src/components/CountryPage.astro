@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { cityName, COUNTRY_NAMES, citiesIn, statesOf, type CountryCode } from '../data/cities';
+import { formatDay, ymdInTz, PRAYER_ORDER } from '../lib/prayer';
+import { home, countryPath, statePath, cityPath, alt } from '../lib/routes';
+import { LOCALE, PRAYER_NAMES, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { PAGES } from '../i18n/pages';
+
+interface Props { lang: Lang; country: CountryCode }
+const { lang, country } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang], P = PAGES[lang];
+const cn = COUNTRY_NAMES[country][lang];
+const all = citiesIn(country);
+const states = statesOf(country);
+const top = [...all].sort((a, b) => b.population - a.population).slice(0, 30);
+const today = ymdInTz(new Date(), country === 'DE' ? 'Europe/Berlin' : country === 'AT' ? 'Europe/Vienna' : 'Europe/Zurich');
+const rows = top.map((c) => ({ c, t: formatDay({ lat: c.lat, lng: c.lng, tz: c.tz }, today, locale) }));
+---
+<Base lang={lang} title={P.country.title(cn)} description={P.country.description(cn)} alternates={alt((l) => countryPath(l, country))}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: P.country.h1(cn), inLanguage: lang,
+    about: { '@type': 'Country', name: cn }, hasPart: top.slice(0, 10).map((c) => ({ '@type': 'WebPage', name: C.city.h1(cityName(c, lang)), url: cityPath(lang, c) })) }]}
+  breadcrumbs={[{ name: C.breadcrumbHome, href: home(lang) }, { name: cn, href: countryPath(lang, country) }]}>
+  <header class="page-head">
+    <h1>{P.country.h1(cn)}</h1>
+    <p class="lead">{P.country.lead(cn, all.length)}</p>
+  </header>
+  <section class="method">
+    <h2>{P.country.statesTitle(cn)}</h2>
+    <ul class="chip-list">{states.map((s) => <li><a href={statePath(lang, s)}>{s.name} <small>({s.cities.length})</small></a></li>)}</ul>
+  </section>
+  <section>
+    <h2>{P.country.topTitle(cn)}</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">{P.country.colCity}</th>{PRAYER_ORDER.map((k) => <th scope="col">{PRAYER_NAMES[lang][k][0]}</th>)}</tr></thead>
+        <tbody>{rows.map(({ c, t }) => <tr><th scope="row"><a href={cityPath(lang, c)}>{cityName(c, lang)}</a></th>{PRAYER_ORDER.map((k) => <td>{t[k]}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</Base>

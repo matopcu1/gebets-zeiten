@@ -1,0 +1,10 @@
+---
+import RamadanPage from '../../../../../components/RamadanPage.astro';
+import { cities, type City } from '../../../../../data/cities.ts';
+import { COUNTRY_SLUG } from '../../../../../lib/routes.ts';
+export function getStaticPaths() {
+  return cities.map((city) => ({ params: { country: COUNTRY_SLUG[city.country].tr, city: city.slug }, props: { city } }));
+}
+const { city } = Astro.props as { city: City };
+---
+<RamadanPage city={city} lang="tr" />

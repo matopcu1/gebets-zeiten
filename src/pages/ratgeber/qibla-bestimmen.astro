@@ -1,0 +1,28 @@
+---
+import Article from '../../layouts/Article.astro';
+import { topCities, cityName } from '../../data/cities';
+import { qiblaBearing, distanceKm, KAABA } from '../../lib/prayer';
+import { qiblaPath } from '../../lib/routes';
+const rows = topCities(15).map((c) => ({ c, deg: qiblaBearing(c.lat, c.lng), km: distanceKm(c.lat, c.lng, KAABA.lat, KAABA.lng) }));
+const faq = [
+  { q: 'In welche Richtung beten Muslime in Deutschland?', a: 'Richtung Kaaba in Mekka – von Deutschland aus etwa nach Südosten (rund 130–140° von Norden).' },
+  { q: 'Warum zeigt die Qibla nicht genau nach Süden?', a: 'Mekka liegt südöstlich von Mitteleuropa. Maßgeblich ist der kürzeste Weg über die Erdkugel (Großkreis), nicht eine gerade Linie auf der flachen Karte.' },
+];
+---
+<Article slug="qibla-bestimmen" published="2026-12-28" faq={faq}
+  title="Qibla bestimmen: So findest du die Gebetsrichtung"
+  description="Qibla-Richtung in Deutschland, Österreich und der Schweiz bestimmen – mit Kompass, Handy oder Sonne. Tabelle mit Grad und Entfernung für die 15 größten Städte."
+  h1="Qibla bestimmen – so findest du die Gebetsrichtung">
+  <p class="lead">Die Qibla ist die Richtung zur Kaaba in Mekka. Von Mitteleuropa aus liegt sie im <strong>Südosten</strong>. Mit einem Kompass oder dem Handy findest du sie in Sekunden.</p>
+  <h2>Drei Wege zur Qibla</h2>
+  <ol>
+    <li><strong>Handy-Kompass:</strong> Öffne die Qibla-Seite deiner Stadt und tippe auf „Handy-Kompass starten“. Zeigt der Pfeil nach oben, schaust du Richtung Mekka.</li>
+    <li><strong>Klassischer Kompass:</strong> Norden suchen, dann um den angegebenen Winkel im Uhrzeigersinn drehen.</li>
+    <li><strong>Sonnenstand:</strong> Zweimal im Jahr (ca. 27./28. Mai und 15./16. Juli) steht die Sonne genau über der Kaaba – Schatten zeigen dann überall auf der Welt von der Qibla weg.</li>
+  </ol>
+  <h2>Qibla der größten Städte</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Stadt</th><th>Qibla</th><th>Entfernung</th></tr></thead>
+    <tbody>{rows.map(({ c, deg, km }) => <tr><th><a href={qiblaPath('de', c)}>{cityName(c, 'de')}</a></th><td>{deg.toFixed(1)}°</td><td>{Math.round(km).toLocaleString('de')} km</td></tr>)}</tbody>
+  </table></div>
+</Article>

@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+const guides = [
+  ['gebetszeiten-erklaert', 'Die fünf Gebetszeiten einfach erklärt', 'Wann beginnen und enden Fajr, Dhuhr, Asr, Maghrib und Isha?'],
+  ['mwl-oder-diyanet', 'MWL oder Diyanet?', 'Die Berechnungsmethoden im Vergleich – mit Beispielzeiten.'],
+  ['isha-im-sommer', 'Isha im Sommer', 'Warum die Nächte so kurz sind und welche Regeln gelten.'],
+  ['qibla-bestimmen', 'Qibla bestimmen', 'Gebetsrichtung mit Kompass, Handy oder Sonne finden.'],
+];
+---
+<Base lang="de" title="Ratgeber Gebetszeiten – Wissen rund ums Gebet" description="Ratgeber zu Gebetszeiten, Berechnungsmethoden (MWL, Diyanet), Isha im Sommer und Qibla-Richtung."
+  breadcrumbs={[{ name: 'Startseite', href: '/' }, { name: 'Ratgeber', href: '/ratgeber/' }]}>
+  <header class="page-head"><h1>Ratgeber</h1><p class="lead">Verständlich erklärt: Gebetszeiten, Methoden und Qibla.</p></header>
+  <div class="guide-grid">
+    {guides.map(([s, t, d]) => <a class="guide-card" href={`/ratgeber/${s}/`}><h2>{t}</h2><p>{d}</p><span>Lesen →</span></a>)}
+    <a class="guide-card" href="/methodik/"><h2>So berechnen wir</h2><p>Unsere Methodik und der Abgleich mit Referenzdaten.</p><span>Lesen →</span></a>
+  </div>
+</Base>

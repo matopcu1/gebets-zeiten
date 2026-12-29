@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { cityName, COUNTRY_NAMES, type State } from '../data/cities';
+import { formatDay, ymdInTz } from '../lib/prayer';
+import { home, countryPath, statePath, cityPath, alt } from '../lib/routes';
+import { LOCALE, PRAYER_NAMES, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { PAGES } from '../i18n/pages';
+
+interface Props { lang: Lang; state: State }
+const { lang, state } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang], P = PAGES[lang];
+const cn = COUNTRY_NAMES[state.country][lang];
+const list = [...state.cities].sort((a, b) => cityName(a, lang).localeCompare(cityName(b, lang), lang));
+const today = ymdInTz(new Date(), list[0].tz);
+const rows = list.map((c) => ({ c, t: formatDay({ lat: c.lat, lng: c.lng, tz: c.tz }, today, locale) }));
+const N = PRAYER_NAMES[lang];
+---
+<Base lang={lang} title={P.state.title(state.name)} description={P.state.description(state.name, list.length)} alternates={alt((l) => statePath(l, state))}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: P.state.h1(state.name), inLanguage: lang,
+    about: { '@type': 'AdministrativeArea', name: state.name, containedInPlace: { '@type': 'Country', name: cn } } }]}
+  breadcrumbs={[{ name: C.breadcrumbHome, href: home(lang) }, { name: cn, href: countryPath(lang, state.country) }, { name: state.name, href: statePath(lang, state) }]}>
+  <header class="page-head">
+    <h1>{P.state.h1(state.name)}</h1>
+    <p class="lead">{P.state.lead(state.name, cn, list.length)}</p>
+  </header>
+  <section>
+    <h2>{P.state.allTitle(state.name)}</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">{P.country.colCity}</th><th scope="col">{N.fajr[0]}</th><th scope="col">{N.dhuhr[0]}</th><th scope="col">{N.maghrib[0]}</th><th scope="col">{N.isha[0]}</th></tr></thead>
+        <tbody>{rows.map(({ c, t }) => <tr><th scope="row"><a href={cityPath(lang, c)}>{cityName(c, lang)}</a></th><td>{t.fajr}</td><td>{t.dhuhr}</td><td>{t.maghrib}</td><td>{t.isha}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</Base>

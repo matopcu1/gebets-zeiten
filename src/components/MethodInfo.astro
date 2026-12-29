@@ -1,0 +1,16 @@
+---
+import { PRAYER_KEYS } from '../lib/prayer';
+import { PRAYER_NAMES, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = CONTENT[lang].method;
+---
+<section class="method" aria-labelledby="method-title">
+  <h2 id="method-title">{m.title}</h2>
+  <p set:html={m.intro} />
+  <dl class="method-grid">
+    {PRAYER_KEYS.map((k) => <div><dt>{PRAYER_NAMES[lang][k][0]}</dt><dd>{m.items[k]}</dd></div>)}
+  </dl>
+  <p set:html={m.highLat} />
+</section>

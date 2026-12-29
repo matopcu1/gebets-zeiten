@@ -1,0 +1,45 @@
+---
+import { qiblaBearing, distanceKm, KAABA } from '../lib/prayer';
+import { QIBLA_TEXT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; name: string; lat: number; lng: number }
+const { lang, name, lat, lng } = Astro.props;
+const Q = QIBLA_TEXT[lang];
+const deg = qiblaBearing(lat, lng);
+const dir = Q.dirs[Math.round(deg / 45) % 8];
+const km = Math.round(distanceKm(lat, lng, KAABA.lat, KAABA.lng)).toLocaleString(lang === 'ar' ? 'en' : lang);
+const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+---
+<section class="qibla" id="qibla" aria-labelledby="qibla-title"
+  data-lat={lat} data-lng={lng} data-name={name} data-mecca={Q.mecca} data-bearing={deg.toFixed(2)}>
+  <h2 id="qibla-title" class="sr-only">{Q.title(name)}</h2>
+  <p class="qibla-lead" set:html={Q.lead(name, deg.toFixed(1), dir, km)} />
+  <div class="qibla-grid">
+    <div class="globe-wrap">
+      <div class="globe" data-globe></div>
+      <p class="globe-hint">{Q.globeHint}</p>
+    </div>
+    <div class="compass" data-compass data-aligned={Q.aligned} data-turn={Q.turn} data-nosensor={Q.nosensor}>
+      <div class="compass-dial" data-dial>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="96" class="c-ring" />
+          {ticks.map((t) => (
+            <line x1="100" y1={t % 90 === 0 ? 10 : t % 30 === 0 ? 12 : 14} x2="100" y2="20" transform={`rotate(${t} 100 100)`} class={t % 30 === 0 ? 'c-tick big' : 'c-tick'} />
+          ))}
+          {Q.cardinals.map((l, i) => (
+            <text x="100" y="38" transform={`rotate(${i * 90} 100 100)`} class:list={['c-card', { n: i === 0 }]}>{l}</text>
+          ))}
+          <g transform={`rotate(${deg} 100 100)`} class="c-needle">
+            <path d="M100 28 L110 100 L100 92 L90 100 Z" />
+            <rect x="92" y="18" width="16" height="16" rx="2" class="c-kaaba" />
+            <rect x="92" y="22" width="16" height="2.5" class="c-band" />
+          </g>
+          <circle cx="100" cy="100" r="6" class="c-hub" />
+        </svg>
+      </div>
+      <div class="compass-top" aria-hidden="true">▲</div>
+      <p class="compass-status" data-compass-status aria-live="polite"></p>
+      <button type="button" class="btn" data-compass-start>{Q.start}</button>
+      <p class="compass-hint">{Q.compassHint}</p>
+    </div>
+  </div>
+</section>

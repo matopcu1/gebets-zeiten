@@ -1,0 +1,13 @@
+---
+import MonthPage from '../../../../../components/MonthPage.astro';
+import { cities, type City } from '../../../../../data/cities.ts';
+import { COUNTRY_SLUG, monthList, monthSlug } from '../../../../../lib/routes.ts';
+export function getStaticPaths() {
+  const months = monthList();
+  return cities.filter((c) => c.tier === 'A').flatMap((city) => months.map(({ y, m }) => ({
+    params: { country: COUNTRY_SLUG[city.country].ar, city: city.slug, month: monthSlug('ar', y, m) }, props: { city, y, m },
+  })));
+}
+const { city, y, m } = Astro.props as { city: City; y: number; m: number };
+---
+<MonthPage city={city} lang="ar" y={y} m={m} />

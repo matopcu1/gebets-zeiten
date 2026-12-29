@@ -1,0 +1,14 @@
+---
+import type { QA } from '../i18n/content';
+interface Props { items: QA[]; title: string }
+const { items, title } = Astro.props;
+---
+<section class="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">{title}</h2>
+  {items.map((f) => (
+    <details>
+      <summary><h3>{f.q}</h3></summary>
+      <p set:html={f.a} />
+    </details>
+  ))}
+</section>

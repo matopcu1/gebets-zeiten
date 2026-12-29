@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_NAME } from '../config';
+---
+<Base lang="de" title={`Gebetszeiten-Widget für Moscheen & Webseiten – kostenlos | ${SITE_NAME}`}
+  description="Kostenloses Gebetszeiten-Widget für deine Moschee- oder Vereinswebseite: Stadt wählen, Methode wählen, Code kopieren – fertig."
+  breadcrumbs={[{ name: 'Startseite', href: '/' }, { name: 'Widget', href: '/widget/' }]}>
+  <header class="page-head">
+    <h1>Gebetszeiten-Widget für deine Webseite</h1>
+    <p class="lead">Zeige die heutigen Gebetszeiten deiner Stadt auf deiner Moschee-, Vereins- oder Firmenwebseite – kostenlos, ohne Werbung, ohne Tracking. Die Zeiten aktualisieren sich automatisch.</p>
+  </header>
+  <section class="widget-builder" id="widget-builder">
+    <div class="wb-form">
+      <label>Stadt<input type="search" data-wb-city placeholder="z. B. Berlin" autocomplete="off" /></label>
+      <ul class="results" data-wb-results hidden></ul>
+      <label>Sprache
+        <select data-wb-lang><option value="de">Deutsch</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select>
+      </label>
+      <label>Methode
+        <select data-wb-method><option value="mwl">MWL</option><option value="mwl2009">MWL 2009</option><option value="diyanet">Diyanet</option></select>
+      </label>
+      <label>Code zum Einfügen<textarea data-wb-code rows="6" readonly></textarea></label>
+      <button type="button" class="btn" data-wb-copy>Code kopieren</button>
+    </div>
+    <div class="wb-preview">
+      <p class="muted">Vorschau</p>
+      <iframe data-wb-frame title="Vorschau Gebetszeiten-Widget" loading="lazy" style="width:100%;max-width:360px;height:330px;border:0"></iframe>
+    </div>
+  </section>
+  <section class="method">
+    <h2>So funktioniert's</h2>
+    <ol><li>Stadt eintippen und auswählen.</li><li>Sprache und Methode wählen.</li><li>Code kopieren und in deine Webseite einfügen (z. B. WordPress-Block „Individuelles HTML“).</li></ol>
+  </section>
+</Base>
+<script>
+  import '../scripts/widget-builder';
+</script>

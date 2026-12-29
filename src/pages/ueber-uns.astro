@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_NAME, CONTACT_EMAIL } from '../config';
+import { cities } from '../data/cities';
+---
+<Base lang="de" title={`Über uns – ${SITE_NAME}`} description="Wer hinter Gebets-Zeiten.de steht, warum es die Seite gibt und wie wir arbeiten."
+  breadcrumbs={[{ name: 'Startseite', href: '/' }, { name: 'Über uns', href: '/ueber-uns/' }]}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'AboutPage', name: `Über ${SITE_NAME}` }]}>
+  <article class="prose">
+    <header class="page-head"><h1>Über {SITE_NAME}</h1></header>
+    <p class="lead">{SITE_NAME} zeigt genaue Gebetszeiten für {cities.length.toLocaleString('de')} Orte in Deutschland, Österreich und der Schweiz – kostenlos, ohne Anmeldung und ohne Tracking.</p>
+    <h2>Unser Anspruch</h2>
+    <ul>
+      <li><strong>Genau:</strong> eigene astronomische Berechnung, abgeglichen mit Referenzdaten (siehe <a href="/methodik/">Methodik</a>).</li>
+      <li><strong>Transparent:</strong> Methode, Winkel und Sicherheitsminuten sind offen dokumentiert. Du entscheidest, ob MWL, MWL 2009 oder Diyanet.</li>
+      <li><strong>Für alle:</strong> auf Deutsch, Türkisch und Arabisch.</li>
+      <li><strong>Datensparsam:</strong> keine Cookies, dein Standort bleibt im Browser.</li>
+    </ul>
+    <h2>Für Moscheen und Vereine</h2>
+    <p>Mit unserem kostenlosen <a href="/widget/">Widget</a> zeigst du die Gebetszeiten deiner Stadt auf deiner eigenen Webseite. Du möchtest, dass wir die Zeiten deiner Moschee gegenprüfen? <a href={`mailto:${CONTACT_EMAIL}`}>Schreib uns</a>.</p>
+    {/* TODO: Name/Team, Hintergrund und ggf. beratende Gelehrte bzw. Partner-Moschee ergänzen – stärkt E-E-A-T */}
+  </article>
+</Base>

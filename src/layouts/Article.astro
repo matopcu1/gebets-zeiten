@@ -1,0 +1,34 @@
+---
+/** Layout für Ratgeber-Artikel (Article-Schema, Autor, Datum, Inhaltsverzeichnis optional). */
+import Base from './Base.astro';
+import { SITE_NAME, SITE_URL } from '../config';
+interface Props { title: string; description: string; h1: string; slug: string; published: string; faq?: { q: string; a: string }[] }
+const { title, description, h1, slug, published, faq = [] } = Astro.props;
+const path = slug.startsWith('/') ? slug : `/ratgeber/${slug}/`;
+const url = `${SITE_URL}${path}`;
+const jsonLd: object[] = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: h1, description, inLanguage: 'de', url,
+  datePublished: published, dateModified: new Date().toISOString().slice(0, 10),
+  author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+  publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
+  mainEntityOfPage: url,
+}];
+if (faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+---
+<Base lang="de" title={title} description={description} jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Startseite', href: '/' }, ...(path.startsWith('/ratgeber/') ? [{ name: 'Ratgeber', href: '/ratgeber/' }] : []), { name: h1, href: path }]}>
+  <article class="prose">
+    <header class="page-head">
+      <h1>{h1}</h1>
+      <p class="muted">Von der Redaktion {SITE_NAME} · aktualisiert am {new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    </header>
+    <slot />
+    {faq.length > 0 && (
+      <section class="faq">
+        <h2>Häufige Fragen</h2>
+        {faq.map((f) => <details><summary><h3>{f.q}</h3></summary><p set:html={f.a} /></details>)}
+      </section>
+    )}
+    <aside class="cta"><div><h2>Gebetszeiten für deine Stadt</h2><p>Über 1.000 Orte in Deutschland, Österreich und der Schweiz.</p></div><a class="btn" href="/gebetszeiten/deutschland/">Stadt wählen</a></aside>
+  </article>
+</Base>

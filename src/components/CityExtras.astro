@@ -1,0 +1,56 @@
+---
+/** Interne Verlinkung, Qibla-Kurzinfo, Lieblingsstadt, Kalender-Abo – auf jeder Stadtseite. */
+import { cityName, nearby, type City } from '../data/cities';
+import { formatDay, ymdInTz, qiblaBearing, monthLabel } from '../lib/prayer';
+import { cityPath, ramadanPath, qiblaPath, jumuaPath, monthPath, icsPath, monthList } from '../lib/routes';
+import { LOCALE, QIBLA_TEXT, type Lang } from '../i18n/ui';
+import { PAGES } from '../i18n/pages';
+
+interface Props { city: City; lang: Lang }
+const { city, lang } = Astro.props;
+const P = PAGES[lang];
+const Q = QIBLA_TEXT[lang];
+const locale = LOCALE[lang];
+const name = cityName(city, lang);
+const deg = qiblaBearing(city.lat, city.lng);
+const dir = Q.dirs[Math.round(deg / 45) % 8];
+const today = ymdInTz(new Date(), city.tz);
+const near = nearby(city, 8).map((o) => ({ o, t: formatDay({ lat: o.lat, lng: o.lng, tz: o.tz }, today, locale) }));
+const months = city.tier === 'A' ? monthList().slice(0, 6) : [];
+const fav = JSON.stringify({ n: name, h: cityPath(lang, city), lat: city.lat, lng: city.lng, tz: city.tz });
+---
+<section class="extras" aria-labelledby="extras-title">
+  <div class="extras-head">
+    <h2 id="extras-title">{P.more(name)}</h2>
+    <button type="button" class="fav-btn no-print" data-fav={fav} data-label-save={P.saveFav} data-label-saved={P.savedFav}>{P.saveFav}</button>
+  </div>
+  <div class="extras-grid">
+    <a class="qibla-teaser" href={qiblaPath(lang, city)}>
+      <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#efdfe1" stroke-width="2"/><text x="30" y="12" text-anchor="middle" font-size="8" fill="#d42a3c" font-weight="700">N</text><g transform={`rotate(${deg.toFixed(1)} 30 30)`}><path d="M30 8 L35 30 L30 27 L25 30 Z" fill="#d42a3c"/><rect x="26" y="4" width="8" height="7" rx="1" fill="#1f1a1b"/></g><circle cx="30" cy="30" r="3" fill="#fff" stroke="#d42a3c" stroke-width="2"/></svg>
+      <span><strong>{P.qiblaLink}</strong><span set:html={P.qiblaTeaser(name, deg.toFixed(1), dir)} /><em>{P.qiblaBtn} →</em></span>
+    </a>
+    <ul class="link-list">
+      <li><a href={ramadanPath(lang, city)}>🌙 {P.ramadanLink}</a></li>
+      {city.tier === 'A' && <li><a href={jumuaPath(lang, city)}>🕌 {P.jumuaLink}</a></li>}
+      {months.map(({ y, m }) => <li><a href={monthPath(lang, city, y, m)}>📅 {P.monthLink(monthLabel(y, m, locale))}</a></li>)}
+      <li><a href={icsPath(city)} rel="nofollow">🔔 {P.icsLink}</a></li>
+      <li><a href="/widget/">🧩 {P.widgetLink}</a></li>
+    </ul>
+  </div>
+
+  <h3 class="near-title">{P.nearbyTitle(name)}</h3>
+  <div class="table-scroll">
+    <table class="near">
+      <thead><tr><th scope="col">{P.nearbyCols[0]}</th><th scope="col">{P.nearbyCols[1]}</th><th scope="col">{P.nearbyCols[2]}</th></tr></thead>
+      <tbody>
+        {near.map(({ o, t }) => (
+          <tr><th scope="row"><a href={cityPath(lang, o)}>{cityName(o, lang)}</a></th><td>{Math.round(o.km)} km</td><td>{t.fajr} / {t.maghrib}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  import '../scripts/favorite';
+</script>

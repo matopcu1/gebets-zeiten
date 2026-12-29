@@ -1,0 +1,16 @@
+{
+  "name": "Gebets-Zeiten.de – Gebetszeiten heute",
+  "short_name": "Gebetszeiten",
+  "description": "Gebetszeiten nach MWL für Deutschland, Österreich und die Schweiz",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fcfaf9",
+  "theme_color": "#d42a3c",
+  "lang": "de",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

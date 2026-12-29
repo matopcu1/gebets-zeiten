@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import MethodPicker from './MethodPicker.astro';
+import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
+import { home, countryPath, cityPath, ramadanPath, ogPath, alt } from '../lib/routes';
+import { ymdInTz, isoDate, fmtDateLong } from '../lib/prayer';
+import { buildRamadan } from '../lib/ramadan-info';
+import { LOCALE, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { SITE_URL } from '../config';
+
+interface Props { city: City; lang: Lang }
+const { city, lang } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang];
+const R = C.ramadan;
+const name = cityName(city, lang);
+const place = { lat: city.lat, lng: city.lng, tz: city.tz };
+const now = new Date();
+const today = ymdInTz(now, city.tz);
+const { r, rows, lengths, dur, info } = buildRamadan(place, today, lang, city);
+const todayIso = isoDate(today);
+const url = new URL(info.url, Astro.site ?? new URL(SITE_URL)).href;
+const title = R.title(name, info);
+const description = R.description(name, info);
+const faq = R.faq(name, info);
+const alternates = alt((l) => ramadanPath(l, city));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    url,
+    name: R.h1(name, info),
+    description,
+    inLanguage: lang,
+    dateModified: now.toISOString(),
+    about: [
+      { '@type': 'City', name, geo: { '@type': 'GeoCoordinates', latitude: city.lat, longitude: city.lng } },
+      {
+        '@type': 'Event',
+        name: `Ramadan ${info.year}`,
+        startDate: isoDate(r.start),
+        endDate: isoDate(r.end),
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: { '@type': 'Place', name, address: { '@type': 'PostalAddress', addressLocality: city.name, addressCountry: city.country } },
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  alternates={alternates}
+  image={ogPath(city)}
+  noindex={!city.indexable}
+  geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
+  breadcrumbs={[
+    { name: C.breadcrumbHome, href: home(lang) },
+    { name: COUNTRY_NAMES[city.country][lang], href: countryPath(lang, city.country) },
+    { name: C.city.breadcrumb(name), href: cityPath(lang, city) },
+    { name: R.breadcrumb(info), href: info.url },
+  ]}
+>
+  <article>
+    <header class="page-head">
+      <h1>{R.h1(name, info)}</h1>
+      <p class="lead" set:html={R.lead(name, info)} />
+    </header>
+
+    <MethodPicker lang={lang} city={city.slug} />
+
+    <section class="month" aria-labelledby="ramadan-title">
+      <div class="month-head">
+        <h2 id="ramadan-title">{R.tableTitle(name)}</h2>
+        <div class="month-nav no-print"><button type="button" class="btn-print" onclick="window.print()">{C.city.print}</button></div>
+      </div>
+      <div class="table-scroll">
+        <table id="ramadan-table" data-times-table data-lat={city.lat} data-lng={city.lng} data-tz={city.tz} data-lang={lang} data-dur={R.dur('{h}' as never, '{m}' as never)}>
+          <caption class="sr-only">{R.h1(name, info)}</caption>
+          <thead>
+            <tr>{R.cols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map((x, i) => (
+              <tr class={x.iso === todayIso ? 'is-today' : undefined} data-ymd={`${x.ymd.y}-${x.ymd.m}-${x.ymd.d}`}>
+                <th scope="row">{i + 1}.</th>
+                <td>{x.label}</td>
+                <td class="hl" data-c="fajr">{x.times.fajr}</td>
+                <td data-c="sunrise">{x.times.sunrise}</td>
+                <td data-c="dhuhr">{x.times.dhuhr}</td>
+                <td data-c="asr">{x.times.asr}</td>
+                <td class="hl" data-c="maghrib">{x.times.maghrib}</td>
+                <td data-c="isha">{x.times.isha}</td>
+                <td data-c="dur">{dur(lengths[i])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">{R.qadr(fmtDateLong(rows[25]?.ymd ?? r.end, locale), fmtDateLong(rows[26]?.ymd ?? r.end, locale))}</p>
+    </section>
+
+    <Faq items={faq} title={C.faqTitle} />
+    <p class="no-print"><a href={cityPath(lang, city)}>{R.back(name)}</a></p>
+  </article>
+</Base>
+
+<script>
+  import '../scripts/table-app';
+</script>

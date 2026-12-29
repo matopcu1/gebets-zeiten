@@ -1,0 +1,7 @@
+---
+import HolidaysPage from '../../../components/HolidaysPage.astro';
+import { holidayYears } from '../../../lib/routes.ts';
+export function getStaticPaths() { return holidayYears().map((y) => ({ params: { year: String(y) }, props: { year: y } })); }
+const { year } = Astro.props as { year: number };
+---
+<HolidaysPage lang="ar" year={year} />

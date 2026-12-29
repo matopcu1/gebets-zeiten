@@ -1,0 +1,83 @@
+
+/* =========================================================================
+   Interaktiv: Tag-Simulator, 3D-Globus, Qibla-Kompass (nur Vorschau)
+   ========================================================================= */
+html:not(.fx) .fx-only { display: none !important; }
+.fx .fx-arc, .fx .fx-progress { display: none; }
+
+/* ---------- Tag-Simulator ---------- */
+.fx-sky { position: relative; margin: 0.25rem 0 1rem; border-radius: 18px; overflow: hidden; height: 240px;
+  box-shadow: 0 12px 30px rgb(30 30 70 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.35); user-select: none; }
+.fx-sky canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; outline: none; }
+.fx-sky.is-drag canvas { cursor: grabbing; }
+.fx-sky canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--gold); }
+.fx-sky-read { position: absolute; left: 16px; top: 12px; display: flex; flex-direction: column; color: #1f1a1b; pointer-events: none; text-shadow: 0 1px 8px rgb(255 255 255 / 0.5); transition: color 0.4s; }
+.fx-sky-read strong { font-size: 2.1rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.fx-sky-read span { font-size: 0.9rem; opacity: 0.85; }
+.fx-sky.is-dark .fx-sky-read { color: #fff; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
+.fx-sky-now { position: absolute; right: 12px; top: 12px; border: 0; border-radius: 999px; padding: 0.4rem 0.85rem; font-weight: 600;
+  background: var(--red); color: #fff; box-shadow: 0 6px 16px rgb(212 42 60 / 0.4); animation: fxPop 0.25s ease; }
+@keyframes fxPop { from { transform: scale(0.8); opacity: 0; } }
+.fx-sky-hint { position: absolute; left: 50%; bottom: 44px; translate: -50% 0; font-size: 0.82rem; font-weight: 600; color: #fff;
+  background: rgb(0 0 0 / 0.28); backdrop-filter: blur(6px); padding: 0.35rem 0.8rem; border-radius: 999px; pointer-events: none;
+  animation: fxNudge 2.2s ease-in-out infinite; transition: opacity 0.5s; white-space: nowrap; }
+.fx-sky-hint.gone { opacity: 0; }
+@keyframes fxNudge { 0%, 100% { translate: -50% 0; } 50% { translate: calc(-50% + 8px) 0; } }
+.fx-sky-marks { position: absolute; inset: auto 0 6px 0; height: 0; }
+.fx-mark { position: absolute; bottom: 0; translate: -50% 0; border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.fx-mark i { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--red); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25); transition: transform 0.2s; }
+.fx-mark span { position: absolute; bottom: 16px; font-size: 0.7rem; font-weight: 600; color: #fff; background: rgb(20 20 40 / 0.55); padding: 2px 6px; border-radius: 6px; white-space: nowrap; display: flex; gap: 4px; }
+.fx-mark span b { font-weight: 400; opacity: 0.85; }
+.fx-mark.lo span { bottom: 36px; }
+.fx-mark:hover i, .fx-mark:focus-visible i { transform: scale(1.4); }
+@media (max-width: 600px) {
+  .fx-sky { height: 190px; }
+  .fx-sky-read strong { font-size: 1.6rem; }
+  .fx-mark span b { display: none; }
+  .fx-sky-hint { font-size: 0.72rem; bottom: 58px; }
+}
+.fx .today .card.fx-sim-on { outline: 3px solid var(--gold); outline-offset: 2px; transform: translateY(-4px) scale(1.03); }
+
+/* ---------- Qibla ---------- */
+.qibla { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; overflow: hidden; }
+.qibla-lead { color: var(--muted); margin: 0 0 1rem; }
+.qibla-lead strong { color: var(--ink); }
+.qibla-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; align-items: center; }
+@media (max-width: 760px) { .qibla-grid { grid-template-columns: 1fr; } }
+.globe-wrap { position: relative; }
+.globe { position: relative; aspect-ratio: 1; max-height: 460px; width: 100%; cursor: grab; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fff 0%, #fff4f4 55%, transparent 70%); }
+.globe.is-drag { cursor: grabbing; }
+.globe canvas { width: 100% !important; height: 100% !important; display: block; }
+.globe-label { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 0.8rem; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+  margin: -32px 0 0 8px; white-space: nowrap; transition: opacity 0.25s; box-shadow: 0 4px 12px rgb(0 0 0 / 0.12); }
+.globe-label.a { background: var(--red); color: #fff; }
+.globe-label.b { background: #e8a33a; color: #fff; }
+.globe-hint { text-align: center; color: var(--muted); font-size: 0.82rem; margin: 0.4rem 0 0; }
+
+.compass { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.compass-dial { width: min(280px, 80vw); aspect-ratio: 1; cursor: grab; transform: rotate(var(--rot, 0deg)); transition: transform 0.15s linear; touch-action: none;
+  border-radius: 50%; box-shadow: 0 18px 40px rgb(60 20 25 / 0.15), inset 0 0 0 1px var(--line); background: radial-gradient(circle at 35% 30%, #fff, #fbf4f4 70%); }
+.compass.is-drag .compass-dial { cursor: grabbing; transition: none; }
+.compass-dial svg { width: 100%; height: 100%; display: block; }
+.c-ring { fill: none; stroke: #efdfe1; stroke-width: 2; }
+.c-tick { stroke: #d9c3c6; stroke-width: 1.2; }
+.c-tick.big { stroke: #b98a90; stroke-width: 2; }
+.c-card { font: 600 15px system-ui, sans-serif; fill: #8b7276; text-anchor: middle; }
+.c-card.n { fill: var(--red); }
+.c-needle path { fill: var(--red); filter: drop-shadow(0 2px 3px rgb(212 42 60 / 0.4)); }
+.c-kaaba { fill: #1f1a1b; }
+.c-band { fill: #e8b04b; }
+.c-hub { fill: #fff; stroke: var(--red); stroke-width: 3; }
+.compass-top { position: absolute; top: -6px; color: var(--ink); font-size: 0.9rem; }
+.compass-status { margin: 0; font-weight: 600; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.compass.is-aligned .compass-dial { box-shadow: 0 0 0 6px rgb(46 160 90 / 0.25), 0 18px 40px rgb(46 160 90 / 0.25); }
+.compass.is-aligned .c-needle path { fill: #2ea05a; }
+.compass.is-aligned .compass-status { color: #2ea05a; }
+.compass-hint { margin: 0; color: var(--muted); font-size: 0.85rem; text-align: center; max-width: 34ch; }
+html[lang="ar"] .qibla :is(.qibla-lead, .compass-hint, .compass-status, .globe-hint) { unicode-bidi: plaintext; }
+@media print { .qibla { display: none !important; } }
+/* Feinschliff */
+.fx-sky-hint { top: 14px; bottom: auto; }
+@media (max-width: 600px) { .fx-sky-hint { top: auto; bottom: auto; top: 64px; } }
+.globe { background: radial-gradient(circle at 50% 50%, #fff 0%, #fff6f6 50%, transparent 68%); }

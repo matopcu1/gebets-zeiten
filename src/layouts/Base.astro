@@ -1,0 +1,133 @@
+---
+import '../styles/global.css';
+import '../styles/fx.css';
+import '../styles/fx-interactive.css';
+import { SITE_NAME, SITE_URL } from '../config';
+import { LANGS, LANG_LABEL, DIR, OG_LOCALE, type Lang } from '../i18n/ui';
+import { home, countryPath, holidaysPath, holidayYears } from '../lib/routes';
+import { PAGES } from '../i18n/pages';
+import { CONTENT } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  jsonLd?: object[];
+  geo?: { lat: number; lng: number; placename: string; region: string };
+  breadcrumbs?: { name: string; href: string }[];
+  /** Pfade derselben Seite in anderen Sprachen (für hreflang & Sprachumschalter) */
+  alternates?: Partial<Record<Lang, string>>;
+  /** Pfad zum Vorschaubild (1200x630) */
+  image?: string;
+  /** Seite nicht indexieren (dünne Inhalte, Einbettungen) */
+  noindex?: boolean;
+}
+const { lang, title, description, jsonLd = [], geo, breadcrumbs, alternates = {}, image = '/og/default.png', noindex = false } = Astro.props;
+const P = PAGES[lang];
+const site = Astro.site ?? new URL(SITE_URL);
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(Astro.url.pathname);
+const c = CONTENT[lang];
+
+const ld = [...jsonLd];
+if (breadcrumbs?.length) {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: abs(b.href) })),
+  });
+}
+const alt = Object.entries(alternates) as [Lang, string][];
+---
+<!doctype html>
+<html lang={lang} dir={DIR[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>(function(){try{var q=new URLSearchParams(location.search).get("fx");if(q!==null)localStorage.setItem("gz-fx",q==="0"?"0":"1");if(localStorage.getItem("gz-fx")!=="0")document.documentElement.classList.add("fx")}catch(e){}})()</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alt.map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p)} />)}
+    {alternates.de && <link rel="alternate" hreflang="x-default" href={abs(alternates.de)} />}
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-snippet:-1,max-image-preview:large'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#d42a3c" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={abs(image)} />
+
+    {geo && (
+      <>
+        <meta name="geo.region" content={geo.region} />
+        <meta name="geo.placename" content={geo.placename} />
+        <meta name="geo.position" content={`${geo.lat};${geo.lng}`} />
+        <meta name="ICBM" content={`${geo.lat}, ${geo.lng}`} />
+      </>
+    )}
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {ld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body>
+    <header class="site-header no-print" dir="ltr" lang="de">
+      <div class="wrap header-inner">
+        <a href={home(lang)} class="logo" aria-label={SITE_NAME}>
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#d42a3c"/><path fill="#fff" d="M19 6a10 10 0 1 0 7 17.5A8.5 8.5 0 1 1 19 6Z"/><path fill="#ffd27a" d="m23 9 1 2.2 2.4.2-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.2Z"/></svg>
+          <span>Gebets-Zeiten<span class="logo-tld">.de</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Navigation">
+          <a href={countryPath(lang, 'DE')}>{P.nav.cities}</a>
+          <a href={holidaysPath(lang, holidayYears()[0])}>{P.nav.holidays}</a>
+          <a href="/ratgeber/">{P.nav.guides}</a>
+        </nav>
+        <nav class="lang-switch" aria-label="Sprache / Dil / اللغة">
+          {LANGS.map((l) => (
+            <a href={alternates[l] ?? home(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    {breadcrumbs && (
+      <nav class="wrap breadcrumbs no-print" aria-label="Breadcrumb">
+        <ol>
+          {breadcrumbs.map((b, i) => (
+            <li>{i < breadcrumbs.length - 1 ? <a href={b.href}>{b.name}</a> : <span aria-current="page">{b.name}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <main class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer no-print">
+      <div class="wrap">
+        <p>{c.footer}</p>
+        <p class="footer-links">Ortsdaten: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0)</p>
+        <p class="footer-links">
+          {LANGS.map((l) => <a href={home(l)} lang={l}>{LANG_LABEL[l]}</a>)}
+          · <a href="/gebetszeiten/deutschland/">Deutschland</a> · <a href="/gebetszeiten/oesterreich/">Österreich</a> · <a href="/gebetszeiten/schweiz/">Schweiz</a>
+          · <a href="/methodik/">Methodik</a> · <a href="/ratgeber/">Ratgeber</a> · <a href="/widget/">Widget</a> · <a href="/ueber-uns/">Über uns</a> · <a href="/kontakt/">Kontakt</a> · <a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a>
+        </p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/fx';
+    </script>
+  </body>
+</html>

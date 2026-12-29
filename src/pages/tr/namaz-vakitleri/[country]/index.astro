@@ -1,0 +1,10 @@
+---
+import CountryPage from '../../../../components/CountryPage.astro';
+import { COUNTRIES, type CountryCode } from '../../../../data/cities.ts';
+import { COUNTRY_SLUG } from '../../../../lib/routes.ts';
+export function getStaticPaths() {
+  return COUNTRIES.map((cc) => ({ params: { country: COUNTRY_SLUG[cc].tr }, props: { cc } }));
+}
+const { cc } = Astro.props as { cc: CountryCode };
+---
+<CountryPage lang="tr" country={cc} />

@@ -1,0 +1,31 @@
+---
+import Article from '../../layouts/Article.astro';
+const faq = [
+  { q: 'Wie viele Pflichtgebete gibt es?', a: 'Fünf: Fajr, Dhuhr, Asr, Maghrib und Isha.' },
+  { q: 'Wann endet die Zeit eines Gebets?', a: 'Fajr endet mit Sonnenaufgang, Dhuhr mit Beginn von Asr, Asr mit Sonnenuntergang (empfohlen vor dem Gelbwerden der Sonne), Maghrib mit Beginn von Isha und Isha nach Mehrheitsmeinung mit der islamischen Mitternacht.' },
+  { q: 'Wann sind die verbotenen Gebetszeiten?', a: 'Während des Sonnenaufgangs, wenn die Sonne im Zenit steht (kurz vor Dhuhr) und während des Sonnenuntergangs sollen keine freiwilligen Gebete verrichtet werden.' },
+];
+---
+<Article slug="gebetszeiten-erklaert" published="2026-12-28" faq={faq}
+  title="Die 5 Gebetszeiten erklärt: Fajr, Dhuhr, Asr, Maghrib, Isha"
+  description="Wann beginnen und enden die fünf Gebete? Fajr, Dhuhr, Asr, Maghrib und Isha einfach erklärt – inkl. Duha, Tahajjud und verbotener Zeiten."
+  h1="Die fünf Gebetszeiten einfach erklärt">
+  <p class="lead">Die fünf täglichen Gebete richten sich nach dem Lauf der Sonne. Deshalb verschieben sich die Uhrzeiten jeden Tag ein wenig – und sind in jeder Stadt anders.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Gebet</th><th>Beginn</th><th>Ende</th></tr></thead>
+    <tbody>
+      <tr><th>Fajr (Morgengebet)</th><td>Morgendämmerung (Sonne 18° unter dem Horizont)</td><td>Sonnenaufgang</td></tr>
+      <tr><th>Dhuhr (Mittagsgebet)</th><td>kurz nach dem Sonnenhöchststand</td><td>Beginn von Asr</td></tr>
+      <tr><th>Asr (Nachmittagsgebet)</th><td>Schatten = Gegenstand + Mittagsschatten (Hanafi: doppelt)</td><td>Sonnenuntergang</td></tr>
+      <tr><th>Maghrib (Abendgebet)</th><td>Sonnenuntergang</td><td>Ende der Abendröte (Beginn Isha)</td></tr>
+      <tr><th>Isha (Nachtgebet)</th><td>Sonne 17° unter dem Horizont</td><td>islamische Mitternacht / Fajr</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Freiwillige Gebete</h2>
+  <ul>
+    <li><strong>Duha:</strong> ca. 15–20 Minuten nach Sonnenaufgang bis kurz vor Dhuhr.</li>
+    <li><strong>Tahajjud / Qiyam al-Layl:</strong> am besten im letzten Drittel der Nacht (zwischen Maghrib und Fajr).</li>
+  </ul>
+  <h2>Warum unterscheiden sich Gebetszeiten?</h2>
+  <p>Je nach Ort (Längen- und Breitengrad), Jahreszeit und Berechnungsmethode verschieben sich die Zeiten. Im Ratgeber <a href="/ratgeber/mwl-oder-diyanet/">MWL oder Diyanet</a> erklären wir die Unterschiede, im Artikel <a href="/ratgeber/isha-im-sommer/">Isha im Sommer</a> die Besonderheiten kurzer Nächte.</p>
+</Article>

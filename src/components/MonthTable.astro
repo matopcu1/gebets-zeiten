@@ -1,0 +1,57 @@
+---
+import { PRAYER_KEYS, monthRows, monthLabel, peekIndexes, isoDate, type Place, type YMD } from '../lib/prayer';
+import { PRAYER_NAMES, LOCALE, UI, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+interface Props { place: Place; today: YMD; cityName: string; lang: Lang }
+const { place, today, cityName, lang } = Astro.props;
+const locale = LOCALE[lang];
+const c = CONTENT[lang].city;
+const rows = monthRows(place, today.y, today.m, locale);
+const todayIso = isoDate(today);
+const peek = peekIndexes(rows, todayIso);
+const label = monthLabel(today.y, today.m, locale);
+---
+<section class="month is-collapsed" id="month" aria-labelledby="month-title">
+  <div class="month-head">
+    <h2 id="month-title">{c.monthTitle(cityName)} <span data-month-label>{label}</span></h2>
+    <div class="month-nav no-print">
+      <button type="button" data-month-prev aria-label={c.prev}><span aria-hidden="true">‹</span></button>
+      <button type="button" data-month-today>{c.current}</button>
+      <button type="button" data-month-next aria-label={c.next}><span aria-hidden="true">›</span></button>
+      <button type="button" class="btn-print" onclick="window.print()">{c.print}</button>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table id="month-table">
+      <caption class="sr-only">{c.monthTitle(cityName)} <span data-month-label>{label}</span> (MWL)</caption>
+      <thead>
+        <tr>
+          <th scope="col">{c.colDate}</th>
+          <th scope="col">{c.colHijri}</th>
+          {PRAYER_KEYS.map((k) => <th scope="col">{PRAYER_NAMES[lang][k][0]}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr class:list={[{ 'is-today': r.iso === todayIso, peek: peek.has(i) }]}>
+            <th scope="row">{r.label}</th>
+            <td>{r.hijri}</td>
+            {PRAYER_KEYS.map((k) => <td>{r.times[k]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <button
+    type="button"
+    class="month-toggle no-print"
+    aria-controls="month-table"
+    aria-expanded="false"
+    data-month-toggle
+    data-show={UI[lang].showMonth}
+    data-hide={UI[lang].hideMonth}
+  >
+    <span data-toggle-label>{UI[lang].showMonth}</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+  </button>
+</section>

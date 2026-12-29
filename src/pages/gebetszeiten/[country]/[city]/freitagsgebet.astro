@@ -1,0 +1,10 @@
+---
+import JumuaPage from '../../../../components/JumuaPage.astro';
+import { cities, type City } from '../../../../data/cities.ts';
+import { COUNTRY_SLUG } from '../../../../lib/routes.ts';
+export function getStaticPaths() {
+  return cities.filter((c) => c.tier === 'A').map((city) => ({ params: { country: COUNTRY_SLUG[city.country].de, city: city.slug }, props: { city } }));
+}
+const { city } = Astro.props as { city: City };
+---
+<JumuaPage city={city} lang="de" />

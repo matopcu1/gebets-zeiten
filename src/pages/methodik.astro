@@ -1,0 +1,41 @@
+---
+import Article from '../layouts/Article.astro';
+import { METHODS, METHOD_ORDER } from '../lib/engine';
+import { cities } from '../data/cities';
+const faq = [
+  { q: 'Woher stammen die Gebetszeiten?', a: 'Wir berechnen alle Zeiten selbst aus der Sonnenposition (astronomische Formeln nach NOAA/Meeus) für die Koordinaten jedes Ortes – nicht aus fremden Tabellen.' },
+  { q: 'Wie genau sind die Zeiten?', a: 'MWL und MWL 2009 stimmen mit unabhängigen Referenzdaten in über 96 % der Tage auf ±1 Minute überein. Diyanet weicht von den offiziellen Diyanet-Tabellen (52 Städte, ganzes Jahr) bei Sonnenaufgang, Dhuhr, Asr und Maghrib höchstens 1 Minute, bei Fajr und Isha höchstens 3 Minuten ab.' },
+];
+---
+<Article slug="/methodik/" published="2026-12-28" faq={faq}
+  title="Methodik: So berechnet Gebets-Zeiten.de die Gebetszeiten"
+  description="Transparente Methodik: Sonnenstandsformeln, Winkel, Sicherheitsminuten und Hochbreiten-Regeln für MWL, MWL 2009 und Diyanet – inklusive Abgleich mit Referenzdaten."
+  h1="Methodik – so berechnen wir die Gebetszeiten">
+  <p class="lead">Transparenz ist uns wichtig. Hier steht genau, wie die Zeiten für alle {cities.length.toLocaleString('de')} Orte entstehen.</p>
+  <h2>1. Sonnenstand</h2>
+  <p>Für jeden Tag berechnen wir Deklination und Zeitgleichung der Sonne (Algorithmus nach NOAA / Jean Meeus, Genauigkeit unter 10 Sekunden) und daraus, wann die Sonne eine bestimmte Höhe über bzw. unter dem Horizont erreicht – für die Koordinaten des Ortes (Stadtmitte, Quelle: GeoNames).</p>
+  <h2>2. Parameter der Methoden</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Methode</th><th>Fajr</th><th>Isha</th><th>Horizont</th><th>Sicherheitsminuten (Fajr / Sonnenaufg. / Dhuhr / Asr / Maghrib / Isha)</th><th>Sommer</th></tr></thead>
+    <tbody>{METHOD_ORDER.map((id) => { const m = METHODS[id]; const s = m.security; return (
+      <tr><th>{m.name}</th><td>{m.fajrAngle}°</td><td>{m.ishaAngle}°</td><td>{m.horizon}°</td><td>{[s.fajr, s.sunrise, s.dhuhr, s.asr, s.maghrib, s.isha].map((v) => (v > 0 ? `+${v}` : v)).join(' / ')}</td>
+        <td>{m.highLat === 'proportion45' ? 'Proportion 45' : m.highLat === 'yearAverage' ? 'Jahresmittel' : 'offizielle Diyanet-Sommeranteile (≥ 45° N)'}</td></tr>); })}
+    </tbody>
+  </table></div>
+  <p>Asr: Standard-Schattenlänge (Schafiʿi, Maliki, Hanbali). Rundung: Fajr und Sonnenaufgang werden abgerundet, die übrigen Zeiten aufgerundet (vorsichtige Rundung).</p>
+  <h2>3. Abgleich mit Referenzdaten</h2>
+  <p><strong>MWL / MWL 2009:</strong> Vergleich mit den Jahreslisten von <a href="https://www.waqti.app" rel="nofollow noopener">Waqti</a> – kalibriert an 5 Städten (2026), unabhängig geprüft an 7 weiteren Städten für 2027 (Köln, Stuttgart, Dresden, Kiel, Graz, Genf, Berlin). <strong>Diyanet:</strong> Vergleich mit den <a href="https://namazvakitleri.diyanet.gov.tr" rel="nofollow noopener">offiziellen Diyanet-Tabellen</a> für 52 Städte in Deutschland, Österreich und der Schweiz (je 369 Tage).</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Methode</th><th>Fajr</th><th>Sonnenaufgang</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead>
+    <tbody>
+      <tr><th>MWL (Waqti, 2027)</th><td>96 %</td><td>96 %</td><td>100 %</td><td>100 %</td><td>96 %</td><td>100 %</td></tr>
+      <tr><th>MWL 2009 (Waqti, 2027)</th><td>99 %</td><td>96 %</td><td>100 %</td><td>100 %</td><td>96 %</td><td>100 %</td></tr>
+      <tr><th>Diyanet (offiziell, 52 Städte)</th><td>92 % (max. 3 Min.)</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td><td>94 % (max. 3 Min.)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Anteil der Tage mit höchstens 1 Minute Abweichung. Größte Abweichung MWL: 2 Minuten (an einzelnen Übergangstagen im Frühsommer bis 4 Minuten). Kleine Unterschiede entstehen u. a. durch abweichende Ortskoordinaten der Referenzen.</p>
+  <h2>4. Hidschri-Kalender &amp; Feiertage</h2>
+  <p>Hidschri-Daten, Ramadan und Feiertage basieren auf dem Umm-al-Qura-Kalender. Je nach Mondsichtung können Gemeinden um einen Tag abweichen.</p>
+  <h2>5. Offene Daten</h2>
+  <p>Die Zeiten jedes Ortes stehen als JSON unter <code>/daten/&#123;land&#125;/&#123;ort&#125;.json</code> bereit (Lizenz CC BY 4.0). Eine Übersicht für KI-Systeme findest du in <a href="/llms-full.txt">llms-full.txt</a>.</p>
+</Article>

@@ -1,0 +1,17 @@
+---
+import { METHOD_ORDER, METHODS } from '../lib/engine';
+import { METHOD_TEXT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; city: string }
+const { lang } = Astro.props;
+const T = METHOD_TEXT[lang];
+---
+<div class="method-picker no-print" id="method-picker" data-desc={JSON.stringify(T.desc)} data-note={T.diyanetNote}>
+  <span class="mp-label" id="mp-label">{T.label}</span>
+  <div class="mp-buttons" role="radiogroup" aria-labelledby="mp-label">
+    {METHOD_ORDER.map((id) => (
+      <button type="button" role="radio" aria-checked={id === 'mwl' ? 'true' : 'false'} data-method={id} class:list={[{ 'is-on': id === 'mwl' }]}>{METHODS[id].name}</button>
+    ))}
+  </div>
+  <p class="mp-desc" data-method-desc>{T.desc.mwl}</p>
+  <p class="mp-note" data-method-note hidden>{T.diyanetNote}</p>
+</div>

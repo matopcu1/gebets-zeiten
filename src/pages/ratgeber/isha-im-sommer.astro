@@ -1,0 +1,34 @@
+---
+import Article from '../../layouts/Article.astro';
+import { getCity, cityName } from '../../data/cities';
+import { formatDay, ymdInTz } from '../../lib/prayer';
+import { cityPath } from '../../lib/routes';
+const now = ymdInTz(new Date(), 'Europe/Berlin');
+const june = { y: now.m > 6 ? now.y + 1 : now.y, m: 6, d: 21 };
+const sample = ([['DE', 'hamburg'], ['DE', 'berlin'], ['DE', 'koeln'], ['DE', 'frankfurt-am-main'], ['DE', 'muenchen'], ['AT', 'wien'], ['CH', 'zuerich']] as const)
+  .map(([cc, s]) => getCity(cc, s)).filter(Boolean).map((c) => ({ c: c!, t: formatDay({ lat: c!.lat, lng: c!.lng, tz: c!.tz }, june) }));
+const faq = [
+  { q: 'Warum ist Isha im Sommer so spät?', a: 'Isha beginnt, wenn die Abenddämmerung verschwunden ist (Sonne 17° unter dem Horizont). Im Sommer geht die Sonne spät unter und sinkt nur langsam – nördlich von etwa 48,5° erreicht sie die 17° im Juni gar nicht mehr.' },
+  { q: 'Darf ich Isha früher beten?', a: 'Gelehrte erlauben in solchen Regionen Näherungsregeln (z. B. Proportion 45, Siebtel der Nacht). Viele Moscheen legen eine feste Uhrzeit fest. Halte dich am besten an deine Gemeinde.' },
+];
+---
+<Article slug="isha-im-sommer" published="2026-12-28" faq={faq}
+  title="Isha im Sommer: Warum so spät? Gebetszeiten bei kurzen Nächten"
+  description="Warum Isha und Fajr im Sommer in Deutschland so nah beieinander liegen, was die Hochbreiten-Regeln bedeuten – mit Zeiten für Hamburg, Berlin, München, Wien und Zürich am 21. Juni."
+  h1="Isha im Sommer – Gebetszeiten bei kurzen Nächten">
+  <p class="lead">Im Juni liegen Isha und Fajr in Norddeutschland oft nur zwei bis drei Stunden auseinander. Das liegt an der Astronomie: Je weiter nördlich, desto weniger tief sinkt die Sonne in Sommernächten.</p>
+  <h2>Das Problem: Die Dämmerung endet nicht</h2>
+  <p>Fajr und Isha werden über den Sonnenstand unter dem Horizont bestimmt (MWL: 18° bzw. 17°). In Hamburg sinkt die Sonne um den 21. Juni nur etwa 13° unter den Horizont – die Dämmerung verschwindet die ganze Nacht nicht. Rechnerisch gäbe es kein Isha und kein Fajr.</p>
+  <h2>Die Lösung: Hochbreiten-Regeln</h2>
+  <ul>
+    <li><strong>Proportion 45 (MWL):</strong> Der Dämmerungsanteil der Nacht wird von 45° N übernommen.</li>
+    <li><strong>Jahresmittel (MWL 2009):</strong> Es wird der durchschnittliche Dämmerungsanteil des ganzen Jahres verwendet.</li>
+    <li><strong>Diyanet:</strong> eigene Übergangsregel ab 45° N.</li>
+  </ul>
+  <h2>Gebetszeiten am 21. Juni (MWL)</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Stadt</th><th>Fajr</th><th>Sonnenaufgang</th><th>Maghrib</th><th>Isha</th></tr></thead>
+    <tbody>{sample.map(({ c, t }) => <tr><th><a href={cityPath('de', c)}>{cityName(c, 'de')}</a></th><td>{t.fajr}</td><td>{t.sunrise}</td><td>{t.maghrib}</td><td>{t.isha}</td></tr>)}</tbody>
+  </table></div>
+  <p>Du kannst auf jeder Stadtseite die Methode wechseln und im Monatskalender die Sommermonate vergleichen.</p>
+</Article>

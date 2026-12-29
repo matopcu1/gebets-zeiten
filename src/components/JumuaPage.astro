@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import MethodPicker from './MethodPicker.astro';
+import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
+import { dayRow, ymdInTz, addDays, fmtDateLong } from '../lib/prayer';
+import { home, countryPath, cityPath, jumuaPath, ogPath, alt } from '../lib/routes';
+import { LOCALE, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { PAGES } from '../i18n/pages';
+
+interface Props { city: City; lang: Lang }
+const { city, lang } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang], P = PAGES[lang];
+const name = cityName(city, lang);
+const place = { lat: city.lat, lng: city.lng, tz: city.tz };
+const today = ymdInTz(new Date(), city.tz);
+const wd = new Date(Date.UTC(today.y, today.m - 1, today.d)).getUTCDay();
+const firstFri = addDays(today, (5 - wd + 7) % 7);
+const fridays = Array.from({ length: 12 }, (_, i) => dayRow(place, addDays(firstFri, i * 7), locale));
+const nextDate = fmtDateLong(fridays[0].ymd, locale);
+const nextTime = fridays[0].times.dhuhr;
+const faq = P.jumua.faq(name, nextTime);
+const description = P.jumua.description(name, nextDate, nextTime);
+---
+<Base lang={lang} title={P.jumua.title(name)} description={description} alternates={alt((l) => jumuaPath(l, city))} image={ogPath(city)} noindex={!city.indexable}
+  geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
+  jsonLd={[
+    { '@context': 'https://schema.org', '@type': 'WebPage', name: P.jumua.h1(name), description, inLanguage: lang },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  ]}
+  breadcrumbs={[
+    { name: C.breadcrumbHome, href: home(lang) },
+    { name: COUNTRY_NAMES[city.country][lang], href: countryPath(lang, city.country) },
+    { name: C.city.breadcrumb(name), href: cityPath(lang, city) },
+    { name: P.jumua.breadcrumb, href: jumuaPath(lang, city) },
+  ]}>
+  <article>
+    <header class="page-head">
+      <h1>{P.jumua.h1(name)}</h1>
+      <p class="lead" set:html={P.jumua.lead(name, nextDate, nextTime)} />
+    </header>
+    <MethodPicker lang={lang} city={city.slug} />
+    <section class="month">
+      <div class="table-scroll">
+        <table data-times-table data-lat={city.lat} data-lng={city.lng} data-tz={city.tz} data-lang={lang}>
+          <thead><tr>{P.jumua.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {fridays.map((r, i) => (
+              <tr class={i === 0 ? 'is-today' : undefined} data-ymd={`${r.ymd.y}-${r.ymd.m}-${r.ymd.d}`}>
+                <th scope="row">{fmtDateLong(r.ymd, locale)}</th><td>{r.hijri}</td><td class="hl" data-c="dhuhr">{r.times.dhuhr}</td><td data-c="asr">{r.times.asr}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="method"><p>{P.jumua.info}</p></section>
+    <Faq items={faq} title={C.faqTitle} />
+    <p class="no-print"><a href={cityPath(lang, city)}>← {C.city.h1(name)}</a></p>
+  </article>
+</Base>
+<script>
+  import '../scripts/table-app';
+</script>

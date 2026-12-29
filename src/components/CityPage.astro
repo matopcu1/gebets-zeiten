@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import MonthTable from './MonthTable.astro';
+import Faq from './Faq.astro';
+import MethodInfo from './MethodInfo.astro';
+import MethodPicker from './MethodPicker.astro';
+import CityExtras from './CityExtras.astro';
+import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
+import { home, countryPath, statePath, cityPath, ogPath, alt } from '../lib/routes';
+import { PRAYER_KEYS, computeDay, fmtTime, formatDay, ymdInTz, addDays, isoDate, fmtDateLong, fmtDayMonth, hijriLong, type PrayerKey } from '../lib/prayer';
+import { buildRamadan } from '../lib/ramadan-info';
+import { LOCALE, PRAYER_NAMES, UI, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { SITE_URL } from '../config';
+
+interface Props { city: City; lang: Lang }
+const { city, lang } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang];
+const c = C.city;
+const name = cityName(city, lang);
+const place = { lat: city.lat, lng: city.lng, tz: city.tz };
+const now = new Date();
+const today = ymdInTz(now, city.tz);
+const tomorrow = addDays(today, 1);
+const times = computeDay(place, today);
+const t = formatDay(place, today, locale);
+const tm = formatDay(place, tomorrow, locale);
+const dateLong = fmtDateLong(today, locale);
+const { info: ram } = buildRamadan(place, today, lang, city);
+const site = Astro.site ?? new URL(SITE_URL);
+const url = new URL(cityPath(lang, city), site).href;
+const names = PRAYER_NAMES[lang];
+
+const T = (k: PrayerKey) => `<time data-time="${k}">${t[k]}</time>`;
+const title = c.title(name, t);
+const description = c.description(name, fmtDayMonth(today, locale), t);
+const faq = c.faq(name, dateLong, T, ram);
+const alternates = alt((l) => cityPath(l, city));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: c.h1(name),
+    description,
+    inLanguage: lang,
+    dateModified: now.toISOString(),
+    isPartOf: { '@id': `${new URL('/', site).href}#website` },
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.page-head h1', '.page-head .lead'] },
+    about: {
+      '@type': 'City',
+      name,
+      address: { '@type': 'PostalAddress', addressRegion: city.state, addressCountry: city.country },
+      ...(city.population ? { population: city.population } : {}),
+      sameAs: `https://www.geonames.org/${city.id}`,
+      geo: { '@type': 'GeoCoordinates', latitude: city.lat, longitude: city.lng },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+    })),
+  },
+];
+---
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  alternates={alternates}
+  image={ogPath(city)}
+  noindex={!city.indexable}
+  geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
+  breadcrumbs={[
+    { name: C.breadcrumbHome, href: home(lang) },
+    { name: COUNTRY_NAMES[city.country][lang], href: countryPath(lang, city.country) },
+    { name: city.state === city.name ? name : city.state, href: statePath(lang, { country: city.country, slug: city.stateSlug }) },
+    { name: c.breadcrumb(name), href: cityPath(lang, city) },
+  ]}
+>
+  <article>
+    <header class="page-head">
+      <h1>{c.h1(name)}</h1>
+      <p class="lead" set:html={c.lead(name, `<span data-today-label>${dateLong}</span>`, `<span data-hijri>${hijriLong(today, locale)}</span>`, T)} />
+    </header>
+
+    <MethodPicker lang={lang} city={city.slug} />
+
+    <section
+      class="today"
+      id="prayer-app"
+      data-lat={city.lat}
+      data-lng={city.lng}
+      data-tz={city.tz}
+      data-lang={lang}
+      data-date={isoDate(today)}
+      aria-label={c.h1(name)}
+    >
+      <div class="next" aria-live="polite">
+        <span class="next-label">{UI[lang].next}</span>
+        <strong class="next-countdown" data-countdown>&nbsp;</strong>
+      </div>
+      <ol class="cards">
+        {PRAYER_KEYS.map((k) => (
+          <li class:list={['card', { 'card-muted': k === 'sunrise' }]} data-key={k}>
+            <span class="card-name">{names[k][0]}</span>
+            <span class="card-sub">{names[k][1]}</span>
+            <time class="card-time" data-time={k} datetime={times[k].toISOString()}>{fmtTime(times[k], city.tz, locale)}</time>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="tomorrow" aria-labelledby="tomorrow-title">
+      <h2 id="tomorrow-title">{c.tomorrowTitle(name)}</h2>
+      <p>{fmtDateLong(tomorrow, locale)}: {PRAYER_KEYS.map((k, i) => <>{names[k][0]} <strong data-tomorrow={k}>{tm[k]}</strong>{i < PRAYER_KEYS.length - 1 ? ' · ' : C.timeSuffix}</>)}</p>
+    </section>
+
+    <MonthTable place={place} today={today} cityName={name} lang={lang} />
+
+    <aside class="cta no-print">
+      <div>
+        <h2>{c.ctaTitle(name, ram.year)}</h2>
+        <p>{c.ctaText(ram)}</p>
+      </div>
+      <a class="btn" href={ram.url}>{c.ctaBtn}</a>
+    </aside>
+
+    <CityExtras city={city} lang={lang} />
+
+    <section class="facts" aria-labelledby="facts-title">
+      <h2 id="facts-title">{c.factsTitle(name)}</h2>
+      <dl class="method-grid">
+        <div><dt>{c.fState}</dt><dd>{city.state}, {COUNTRY_NAMES[city.country][lang]}</dd></div>
+        <div><dt>{c.fCoords}</dt><dd set:html={c.coords(city.lat.toFixed(4), city.lng.toFixed(4))} /></div>
+        <div><dt>{c.fTz}</dt><dd set:html={c.tz(city.tz)} /></div>
+        <div><dt>{c.fMethod}</dt><dd>{c.methodShort}</dd></div>
+      </dl>
+    </section>
+
+    <MethodInfo lang={lang} />
+    <Faq items={faq} title={C.faqTitle} />
+
+    <p class="updated">{C.updated}: <time datetime={now.toISOString()}>{dateLong}</time></p>
+  </article>
+</Base>
+
+<script>
+  import '../scripts/city-app';
+</script>

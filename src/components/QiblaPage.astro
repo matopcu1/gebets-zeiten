@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import QiblaSection from './QiblaSection.astro';
+import { cityName, COUNTRY_NAMES, nearby, type City } from '../data/cities';
+import { qiblaBearing, distanceKm, KAABA } from '../lib/prayer';
+import { home, countryPath, cityPath, qiblaPath, ogPath, alt } from '../lib/routes';
+import { QIBLA_TEXT, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { PAGES } from '../i18n/pages';
+import { SITE_URL } from '../config';
+
+interface Props { city: City; lang: Lang }
+const { city, lang } = Astro.props;
+const P = PAGES[lang], Q = QIBLA_TEXT[lang], C = CONTENT[lang];
+const name = cityName(city, lang);
+const deg = qiblaBearing(city.lat, city.lng);
+const degS = deg.toFixed(1);
+const dir = Q.dirs[Math.round(deg / 45) % 8];
+const km = Math.round(distanceKm(city.lat, city.lng, KAABA.lat, KAABA.lng)).toLocaleString(lang === 'ar' ? 'en' : lang);
+const faq = P.qibla.faq(name, degS, dir, km);
+const url = new URL(qiblaPath(lang, city), Astro.site ?? new URL(SITE_URL)).href;
+const near = nearby(city, 6);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebPage', url, name: P.qibla.h1(name), inLanguage: lang,
+    description: P.qibla.description(name, degS, dir, km),
+    about: { '@type': 'Place', name, geo: { '@type': 'GeoCoordinates', latitude: city.lat, longitude: city.lng } },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base lang={lang} title={P.qibla.title(name, degS)} description={P.qibla.description(name, degS, dir, km)} jsonLd={jsonLd}
+  alternates={alt((l) => qiblaPath(l, city))} image={ogPath(city)} noindex={!city.indexable}
+  geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
+  breadcrumbs={[
+    { name: C.breadcrumbHome, href: home(lang) },
+    { name: COUNTRY_NAMES[city.country][lang], href: countryPath(lang, city.country) },
+    { name: C.city.breadcrumb(name), href: cityPath(lang, city) },
+    { name: P.qibla.breadcrumb, href: qiblaPath(lang, city) },
+  ]}>
+  <article>
+    <header class="page-head">
+      <h1>{P.qibla.h1(name)}</h1>
+    </header>
+    <QiblaSection lang={lang} name={name} lat={city.lat} lng={city.lng} />
+    <section class="method" aria-labelledby="how-title">
+      <h2 id="how-title">{P.qibla.how}</h2>
+      <p>{P.qibla.howText(name, degS, dir)}</p>
+    </section>
+    <section class="method" aria-labelledby="qn-title">
+      <h2 id="qn-title">{P.qibla.nearbyTitle}</h2>
+      <ul class="chip-list">
+        {near.map((o) => <li><a href={qiblaPath(lang, o)}>{cityName(o, lang)} · {qiblaBearing(o.lat, o.lng).toFixed(1)}°</a></li>)}
+      </ul>
+    </section>
+    <Faq items={faq} title={C.faqTitle} />
+    <p class="no-print"><a href={cityPath(lang, city)}>← {C.city.h1(name)}</a></p>
+  </article>
+</Base>
+
+<script>
+  import '../scripts/qibla-app';
+</script>

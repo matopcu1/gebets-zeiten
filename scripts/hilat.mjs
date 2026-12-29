@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import { sunFor } from '../src/lib/solar.ts';
+const dir = 'C:/Users/mtopc/.gemini/antigravity/brain/85b8540d-a771-4fc9-bc5d-0efe7f7c53c1/scratch/waqti';
+const [city, method, step] = [process.argv[2] ?? 'berlin', process.argv[3] ?? 'Mwl2007', Number(process.argv[4] ?? 7)];
+const coords = { berlin: [52.52, 13.405], zuerich: [47.377, 8.541], wien: [48.208, 16.373], muenchen: [48.137, 11.575], hamburg: [53.551, 9.994] }[city];
+const rows = JSON.parse(fs.readFileSync(`${dir}/${city}-${method}.json`, 'utf8'));
+const hm = (ms) => ms == null ? '--:--' : new Date(ms + 3600000 * (offset)).toISOString().slice(11, 16);
+let offset = 1;
+console.log('date       | sunrise raw | ours18  wq-fajr(alt) | fajr-rel-to-sunrise(min) | ours17  wq-isha(alt) | isha-rel-to-sunset | night(min)');
+rows.forEach((r, i) => {
+  if (i % step) return;
+  const [y, mo, d] = r.date.split('-').map(Number);
+  const dst = mo > 3 && mo < 10 || (mo === 3 && d >= 29) || (mo === 10 && d < 25); offset = dst ? 2 : 1;
+  const s = sunFor(y, mo, d, ...coords); const sn = sunFor(y, mo, d + 1, ...coords);
+  const f = s.at(-18, false), isha = s.at(-17, true);
+  const sunrise = s.at(-1, false), sunset = s.at(-1, true), nextSunrise = sn.at(-1, false);
+  const night = (nextSunrise - sunset) / 60000;
+  const wf = new Date(r.fajr.rawInstant).getTime(), wi = new Date(r.ishaa.rawInstant).getTime();
+  console.log(`${r.date} | ${hm(sunrise)}  | ${hm(f)}  ${hm(wf)}(${r.fajr.alternative ? 'A' : '-'}${r.fajr.validity.slice(0, 5)}) | ${((sunrise - wf) / 60000).toFixed(0).padStart(4)} (${f ? ((sunrise - f) / 60000).toFixed(0) : '  -'}) | ${hm(isha)}  ${hm(wi)}(${r.ishaa.alternative ? 'A' : '-'}) | ${((wi - sunset) / 60000).toFixed(0).padStart(4)} (${isha ? ((isha - sunset) / 60000).toFixed(0) : '  -'}) | ${night.toFixed(0)}`);
+});

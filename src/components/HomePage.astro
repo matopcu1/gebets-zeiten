@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import MethodInfo from './MethodInfo.astro';
+import { cityName, topCities, COUNTRIES, COUNTRY_NAMES, citiesIn } from '../data/cities';
+import { home, cityPath, countryPath, holidaysPath, holidayYears, alt } from '../lib/routes';
+import { PAGES } from '../i18n/pages';
+import { formatDay, ymdInTz, fmtDateLong, hijriLong, PRAYER_ORDER } from '../lib/prayer';
+import { LOCALE, PRAYER_NAMES, UI, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { SITE_NAME, SITE_URL, SAME_AS } from '../config';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang];
+const H = C.home;
+const today = ymdInTz(new Date(), 'Europe/Berlin');
+const date = fmtDateLong(today, locale);
+const siteUrl = new URL('/', Astro.site ?? new URL(SITE_URL)).href;
+const P = PAGES[lang];
+const rows = topCities(20).map((c) => ({ c, t: formatDay({ lat: c.lat, lng: c.lng, tz: c.tz }, today, locale) }));
+const alternates = alt(home);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${siteUrl}#website`,
+    url: siteUrl,
+    name: SITE_NAME,
+    description: C.tagline,
+    inLanguage: ['de', 'tr', 'ar'],
+    publisher: { '@id': `${siteUrl}#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${siteUrl}#organization`,
+    name: SITE_NAME,
+    url: siteUrl,
+    logo: new URL('/icon-512.png', siteUrl).href,
+    ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: H.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base lang={lang} title={H.title} description={H.description} jsonLd={jsonLd} alternates={alternates}>
+  <section class="hero">
+    <h1>{H.h1}</h1>
+    <p class="lead" set:html={H.lead(date, hijriLong(today, locale))} />
+
+    <div class="geo-box" id="geo-app" data-lang={lang}  data-index={`/cities-${lang}.json`}>
+      <div class="finder">
+        <div class="search" role="search">
+          <label class="sr-only" for="city-search">{UI[lang].searchLabel}</label>
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
+          <input id="city-search" type="search" autocomplete="off" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="city-results" aria-autocomplete="list" placeholder={UI[lang].searchPlaceholder} data-search data-none={UI[lang].searchNone} />
+          <ul id="city-results" class="results" role="listbox" hidden></ul>
+        </div>
+        <span class="or">{UI[lang].or}</span>
+        <button type="button" class="btn" data-geo-btn>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+          {H.geoBtn}
+        </button>
+      </div>
+      <p class="geo-status" data-geo-status aria-live="polite">{H.geoNote}</p>
+      <div data-geo-result hidden></div>
+    </div>
+  </section>
+
+  <section class="fav-box" data-fav-box hidden data-names={JSON.stringify(Object.fromEntries(PRAYER_ORDER.map((k) => [k, PRAYER_NAMES[lang][k][0]])))}>
+    <div><span class="muted">{P.favTitle}</span><h2 data-fav-name></h2></div>
+    <div class="fav-times" data-fav-times></div>
+    <a class="btn" data-fav-link href="#">{P.favOpen} →</a>
+  </section>
+
+  <section class="method">
+    <ul class="chip-list big">
+      {COUNTRIES.map((cc) => <li><a href={countryPath(lang, cc)}>{P.country.h1(COUNTRY_NAMES[cc][lang])} <small>({citiesIn(cc).length})</small></a></li>)}
+      {holidayYears().map((y) => <li><a href={holidaysPath(lang, y)}>{P.holidays.h1(y)}</a></li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="cities-title">
+    <h2 id="cities-title">{H.citiesTitle}</h2>
+    <div class="table-scroll">
+      <table>
+        <caption class="sr-only">{H.caption(date)}</caption>
+        <thead>
+          <tr><th scope="col">{H.colCity}</th>{PRAYER_ORDER.map((k) => <th scope="col">{PRAYER_NAMES[lang][k][0]}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map(({ c, t }) => (
+            <tr>
+              <th scope="row"><a href={cityPath(lang, c)}>{H.cityLink(cityName(c, lang))}</a></th>
+              {PRAYER_ORDER.map((k) => <td>{t[k]}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">{H.more}</p>
+  </section>
+
+  <MethodInfo lang={lang} />
+  <Faq items={H.faq} title={C.faqTitle} />
+</Base>
+
+<script>
+  import '../scripts/home-geo';
+  import '../scripts/favorite';
+</script>

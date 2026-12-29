@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import { hijriParts, hijriLong, fmtDateLong, addDays, isoDate, ymdInTz, type YMD } from '../lib/prayer';
+import { home, holidaysPath, holidayYears, alt } from '../lib/routes';
+import { LOCALE, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { PAGES } from '../i18n/pages';
+
+interface Props { lang: Lang; year: number }
+const { lang, year } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang], P = PAGES[lang], H = P.holidays;
+
+// Hidschri-Termine: [Monat, Tag, Schlüssel]
+const DEFS: [number, number, string][] = [
+  [1, 1, 'newyear'], [1, 10, 'ashura'], [3, 12, 'mawlid'], [7, 27, 'isra'], [8, 15, 'barat'],
+  [9, 1, 'ramadan'], [9, 27, 'qadr'], [10, 1, 'fitr'], [12, 9, 'arafat'], [12, 10, 'adha'],
+];
+const found: { key: string; ymd: YMD }[] = [];
+for (let d: YMD = { y: year, m: 1, d: 1 }; d.y === year; d = addDays(d, 1)) {
+  const h = hijriParts(d);
+  const def = DEFS.find(([m, dd]) => m === h.month && dd === h.day);
+  if (def) found.push({ key: def[2], ymd: d });
+}
+const today = ymdInTz(new Date(), 'Europe/Berlin');
+const dayNum = (d: YMD) => Date.UTC(d.y, d.m - 1, d.d) / 86400000;
+const diff = (d: YMD) => dayNum(d) - dayNum(today);
+const get = (k: string) => found.find((f) => f.key === k);
+const ds = (k: string) => { const f = get(k); return f ? fmtDateLong(f.ymd, locale) : '–'; };
+const faq = H.faq(year, ds('ramadan'), ds('fitr'), ds('adha'));
+const description = H.description(year, ds('ramadan'), ds('fitr'), ds('adha'));
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: H.h1(year), itemListElement: found.map((f, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: { '@type': 'Event', name: H.names[f.key], startDate: isoDate(f.ymd), eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: 'Deutschland, Österreich, Schweiz' } },
+  })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+const years = holidayYears();
+---
+<Base lang={lang} title={H.title(year)} description={description} alternates={alt((l) => holidaysPath(l, year))} jsonLd={jsonLd}
+  breadcrumbs={[{ name: C.breadcrumbHome, href: home(lang) }, { name: H.h1(year), href: holidaysPath(lang, year) }]}>
+  <header class="page-head">
+    <h1>{H.h1(year)}</h1>
+    <p class="lead">{H.lead(year)}</p>
+  </header>
+  <section>
+    <div class="table-scroll">
+      <table class="holidays">
+        <thead><tr>{H.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+        <tbody>
+          {found.map((f) => {
+            const n = diff(f.ymd);
+            return (
+              <tr class:list={[{ 'is-today': n === 0, 'is-past': n < 0, 'is-big': ['ramadan', 'fitr', 'adha'].includes(f.key) }]}>
+                <th scope="row">{H.names[f.key]}</th>
+                <td><time datetime={isoDate(f.ymd)}>{fmtDateLong(f.ymd, locale)}</time></td>
+                <td>{hijriLong(f.ymd, locale)}</td>
+                <td>{n === 0 ? H.today : n < 0 ? H.past : H.days(n)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">{H.note}</p>
+  </section>
+  <nav class="pager">{years.filter((y) => y !== year).map((y) => <a href={holidaysPath(lang, y)}>{H.otherYear(y)} →</a>)}</nav>
+  <Faq items={faq} title={C.faqTitle} />
+</Base>

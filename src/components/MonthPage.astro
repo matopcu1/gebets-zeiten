@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import MethodPicker from './MethodPicker.astro';
+import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
+import { PRAYER_KEYS, monthRows, monthLabel, fmtDayMonth, isoDate, ymdInTz } from '../lib/prayer';
+import { home, countryPath, cityPath, monthPath, monthList, ogPath, alt } from '../lib/routes';
+import { LOCALE, PRAYER_NAMES, type Lang } from '../i18n/ui';
+import { CONTENT } from '../i18n/content';
+import { PAGES } from '../i18n/pages';
+
+interface Props { city: City; lang: Lang; y: number; m: number }
+const { city, lang, y, m } = Astro.props;
+const locale = LOCALE[lang];
+const C = CONTENT[lang], P = PAGES[lang];
+const name = cityName(city, lang);
+const place = { lat: city.lat, lng: city.lng, tz: city.tz };
+const rows = monthRows(place, y, m, locale);
+const mon = monthLabel(y, m, locale);
+const sortT = (k: 'fajr' | 'maghrib') => rows.map((r) => r.times[k]).sort();
+const fj = sortT('fajr'), mg = sortT('maghrib');
+const x = { earliestFajr: fj[0], latestFajr: fj[fj.length - 1], earliestMaghrib: mg[0], latestMaghrib: mg[mg.length - 1], first: fmtDayMonth(rows[0].ymd, locale), last: fmtDayMonth(rows[rows.length - 1].ymd, locale) };
+const first = rows[0].times, last = rows[rows.length - 1].times;
+const list = monthList();
+const idx = list.findIndex((v) => v.y === y && v.m === m);
+const prev = list[idx - 1], next = list[idx + 1];
+const todayIso = isoDate(ymdInTz(new Date(), city.tz));
+const names = PRAYER_NAMES[lang];
+const title = P.month.title(name, mon);
+const description = P.month.description(name, mon, first.fajr, first.maghrib, last.fajr, last.maghrib);
+---
+<Base lang={lang} title={title} description={description} alternates={alt((l) => monthPath(l, city, y, m))} image={ogPath(city)} noindex={!city.indexable}
+  geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebPage', name: P.month.h1(name, mon), description, inLanguage: lang,
+    about: { '@type': 'Place', name, geo: { '@type': 'GeoCoordinates', latitude: city.lat, longitude: city.lng } } }]}
+  breadcrumbs={[
+    { name: C.breadcrumbHome, href: home(lang) },
+    { name: COUNTRY_NAMES[city.country][lang], href: countryPath(lang, city.country) },
+    { name: C.city.breadcrumb(name), href: cityPath(lang, city) },
+    { name: mon, href: monthPath(lang, city, y, m) },
+  ]}>
+  <article>
+    <header class="page-head">
+      <h1>{P.month.h1(name, mon)}</h1>
+      <p class="lead" set:html={P.month.lead(name, mon, x)} />
+    </header>
+    <MethodPicker lang={lang} city={city.slug} />
+    <section class="month">
+      <div class="month-head">
+        <h2>{P.month.h1(name, mon)}</h2>
+        <div class="month-nav no-print"><button type="button" class="btn-print" onclick="window.print()">{C.city.print}</button></div>
+      </div>
+      <div class="table-scroll">
+        <table data-times-table data-lat={city.lat} data-lng={city.lng} data-tz={city.tz} data-lang={lang}>
+          <caption class="sr-only">{P.month.h1(name, mon)}</caption>
+          <thead><tr><th scope="col">{C.city.colDate}</th><th scope="col">{C.city.colHijri}</th>{PRAYER_KEYS.map((k) => <th scope="col">{names[k][0]}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class={r.iso === todayIso ? 'is-today' : undefined} data-ymd={`${r.ymd.y}-${r.ymd.m}-${r.ymd.d}`}>
+                <th scope="row">{r.label}</th><td>{r.hijri}</td>
+                {PRAYER_KEYS.map((k) => <td data-c={k}>{r.times[k]}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <nav class="pager no-print">
+      {prev ? <a href={monthPath(lang, city, prev.y, prev.m)}>{P.month.prev}</a> : <span />}
+      {next ? <a href={monthPath(lang, city, next.y, next.m)}>{P.month.next}</a> : <span />}
+    </nav>
+    <section class="method no-print">
+      <h2>{P.month.overview}</h2>
+      <ul class="chip-list">{list.map((v) => <li><a href={monthPath(lang, city, v.y, v.m)} aria-current={v.y === y && v.m === m ? 'page' : undefined}>{monthLabel(v.y, v.m, locale)}</a></li>)}</ul>
+    </section>
+    <p class="no-print"><a href={cityPath(lang, city)}>← {C.city.h1(name)}</a></p>
+  </article>
+</Base>
+<script>
+  import '../scripts/table-app';
+</script>

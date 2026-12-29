@@ -1,0 +1,68 @@
+---
+/** Einbettbares Widget (iframe). Nicht indexieren. Parameter: ?c=DE/berlin&l=de&m=mwl */
+import '../../styles/global.css';
+---
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,follow" />
+  <title>Gebetszeiten-Widget</title>
+  <style is:global>
+    body { margin: 0; background: transparent; font: 15px/1.4 system-ui, sans-serif; }
+    .w { border: 1px solid #efe7e8; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 4px 16px rgb(60 20 25 / .08); }
+    .w-h { background: linear-gradient(120deg, #d42a3c, #b01f30); color: #fff; padding: 12px 14px; }
+    .w-h b { display: block; font-size: 1.05rem; }
+    .w-h small { opacity: .9; }
+    .w-n { padding: 8px 14px; background: #fdeff0; color: #b01f30; font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    ul { list-style: none; margin: 0; padding: 4px 0; }
+    li { display: flex; justify-content: space-between; padding: 7px 14px; font-variant-numeric: tabular-nums; }
+    li.on { background: #d42a3c; color: #fff; font-weight: 600; }
+    li span:last-child { font-weight: 600; }
+    .w-f { padding: 8px 14px; border-top: 1px solid #efe7e8; font-size: .75rem; color: #6b6264; }
+    .w-f a { color: #d42a3c; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="w" id="w">
+    <div class="w-h"><b data-name>…</b><small data-date></small></div>
+    <div class="w-n" data-next></div>
+    <ul data-list></ul>
+    <div class="w-f"><a data-link href="https://gebets-zeiten.de/" target="_blank" rel="noopener">Gebets-Zeiten.de</a> · <span data-method></span></div>
+  </div>
+  <script>
+    import { computeDay, ymdInTz, fmtTime, fmtDateLong, PRAYER_KEYS, PRAYER_ORDER, addDays } from '../../lib/prayer';
+    import { METHODS, type MethodId } from '../../lib/engine';
+    import { PRAYER_NAMES, LOCALE, UI, fill, type Lang } from '../../i18n/ui';
+    const q = new URLSearchParams(location.search);
+    const lang = (['de', 'tr', 'ar'].includes(q.get('l') || '') ? q.get('l') : 'de') as Lang;
+    const method = (['mwl', 'mwl2009', 'diyanet'].includes(q.get('m') || '') ? q.get('m') : 'mwl') as MethodId;
+    const key = q.get('c') || 'DE/berlin';
+    document.documentElement.lang = lang;
+    const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+    fetch(`/cities-${lang}.json`).then((r) => r.json()).then((all: { k: string; n: string; h: string; a: number; o: number; z: string }[]) => {
+      const c = all.find((x) => x.k === key) ?? all[0];
+      const place = { lat: c.a, lng: c.o, tz: c.z };
+      const locale = LOCALE[lang];
+      $('[data-name]').textContent = c.n;
+      ($('[data-link]') as HTMLAnchorElement).href = `https://gebets-zeiten.de${c.h}`;
+      $('[data-method]').textContent = METHODS[method].name;
+      const render = () => {
+        const today = ymdInTz(new Date(), c.z);
+        const t = computeDay(place, today, method);
+        $('[data-date]').textContent = fmtDateLong(today, locale);
+        const now = new Date();
+        let next = PRAYER_ORDER.find((k) => t[k] > now);
+        const nt = next ? t[next] : computeDay(place, addDays(today, 1), method).fajr;
+        if (!next) next = 'fajr';
+        const s = Math.max(0, Math.floor((nt.getTime() - now.getTime()) / 1000));
+        const p = (n: number) => String(n).padStart(2, '0');
+        $('[data-next]').textContent = `${UI[lang].next}: ` + fill(UI[lang].countdown, { name: PRAYER_NAMES[lang][next][0], time: fmtTime(nt, c.z, locale), cd: `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}` });
+        $('[data-list]').innerHTML = PRAYER_KEYS.map((k) => `<li class="${k === next ? 'on' : ''}"><span>${PRAYER_NAMES[lang][k][0]}</span><span>${fmtTime(t[k], c.z, locale)}</span></li>`).join('');
+      };
+      render(); setInterval(render, 1000);
+    });
+  </script>
+</body>
+</html>

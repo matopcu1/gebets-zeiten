@@ -1,0 +1,46 @@
+---
+import Article from '../../layouts/Article.astro';
+import { getCity } from '../../data/cities';
+import { formatDay, ymdInTz, PRAYER_KEYS } from '../../lib/prayer';
+import { METHODS, METHOD_ORDER } from '../../lib/engine';
+import { PRAYER_NAMES } from '../../i18n/ui';
+import { cityPath } from '../../lib/routes';
+const berlin = getCity('DE', 'berlin')!;
+const place = { lat: berlin.lat, lng: berlin.lng, tz: berlin.tz };
+const today = ymdInTz(new Date(), berlin.tz);
+const summer = { y: today.m > 6 ? today.y + 1 : today.y, m: 6, d: 21 };
+const ex = (d: typeof today) => METHOD_ORDER.map((id) => ({ id, t: formatDay(place, d, 'de-DE', id) }));
+const now = ex(today), sun = ex(summer);
+const faq = [
+  { q: 'Welche Methode ist die richtige?', a: 'Beide sind anerkannt. MWL ist der internationale Standard, Diyanet die Methode der türkischen Religionsbehörde und vieler DITIB-Moscheen. Bete am besten nach der Methode deiner Moschee.' },
+  { q: 'Warum ist bei Diyanet der Sonnenaufgang früher?', a: 'Diyanet zieht beim Sonnenaufgang 7 Minuten Sicherheitszeit (Temkin) ab, damit das Fajr-Gebet sicher vor Sonnenaufgang beendet ist.' },
+];
+---
+<Article slug="mwl-oder-diyanet" published="2026-12-28" faq={faq}
+  title="MWL oder Diyanet? Unterschiede der Gebetszeiten erklärt"
+  description="MWL, MWL 2009 und Diyanet im Vergleich: Winkel, Sicherheitsminuten (Temkin) und Sommerregeln – mit Beispielzeiten für Berlin."
+  h1="MWL oder Diyanet? Die Berechnungsmethoden im Vergleich">
+  <p class="lead">Wer Gebetszeiten vergleicht, stößt schnell auf Abweichungen von einigen Minuten. Der Grund ist fast immer die <strong>Berechnungsmethode</strong>. In Deutschland, Österreich und der Schweiz sind vor allem drei verbreitet: <strong>MWL</strong>, <strong>MWL 2009</strong> und <strong>Diyanet</strong>.</p>
+  <h2>Die Parameter im Überblick</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Methode</th><th>Fajr</th><th>Isha</th><th>Sicherheitsminuten</th><th>Sommer (hohe Breiten)</th></tr></thead>
+    <tbody>
+      <tr><th>MWL</th><td>18°</td><td>17°</td><td>±2 Min.</td><td>Proportion 45 (Nachtanteil wie auf 45° N)</td></tr>
+      <tr><th>MWL 2009</th><td>18°</td><td>17°</td><td>±2 Min.</td><td>Jahresmittel der Nachtanteile</td></tr>
+      <tr><th>Diyanet</th><td>18°</td><td>16°</td><td>Sonnenaufgang −7, Dhuhr/Asr +4, Maghrib +7</td><td>eigene Übergangsregel ab 45° N</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Beispiel: Berlin heute</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Methode</th>{PRAYER_KEYS.map((k) => <th>{PRAYER_NAMES.de[k][0]}</th>)}</tr></thead>
+    <tbody>{now.map((r) => <tr><th>{METHODS[r.id].name}</th>{PRAYER_KEYS.map((k) => <td>{r.t[k]}</td>)}</tr>)}</tbody>
+  </table></div>
+  <h2>Beispiel: Berlin am 21. Juni (kürzeste Nacht)</h2>
+  <p>Im Sommer zeigen sich die größten Unterschiede, weil die Sonne in Berlin nicht mehr 17–18° unter den Horizont sinkt. Jede Methode löst das anders:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Methode</th>{PRAYER_KEYS.map((k) => <th>{PRAYER_NAMES.de[k][0]}</th>)}</tr></thead>
+    <tbody>{sun.map((r) => <tr><th>{METHODS[r.id].name}</th>{PRAYER_KEYS.map((k) => <td>{r.t[k]}</td>)}</tr>)}</tbody>
+  </table></div>
+  <h2>Welche Methode solltest du wählen?</h2>
+  <p>Für das Gemeinschaftsgebet gilt immer der Kalender deiner Moschee. Viele türkische Gemeinden (DITIB) nutzen Diyanet, arabische und internationale Gemeinden oft MWL. Auf jeder Stadtseite kannst du oben zwischen <strong>MWL, MWL 2009 und Diyanet</strong> umschalten – deine Wahl wird gespeichert. Zum Beispiel: <a href={cityPath('de', berlin)}>Gebetszeiten Berlin</a>.</p>
+</Article>
