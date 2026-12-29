@@ -17,4 +17,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://gebets-zeiten.de/sitemap-index.xml
+Sitemap: https://gebets-zeit.de/sitemap-index.xml

@@ -30,7 +30,7 @@ async function render(tree: unknown): Promise<Uint8Array> {
 
 const brand = el('div', { alignItems: 'center', gap: 16, fontSize: 30, fontWeight: 600, color: '#1f1a1b' }, [
   el('div', { width: 44, height: 44, borderRadius: 11, background: RED, alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28, fontWeight: 600 }, 'G'),
-  el('div', {}, [el('span', {}, 'Gebets-Zeiten'), el('span', { color: RED }, '.de')]),
+  el('div', {}, [el('span', {}, 'Gebets-Zeit'), el('span', { color: RED }, '.de')]),
 ]);
 
 const frame = (inner: unknown[]) =>

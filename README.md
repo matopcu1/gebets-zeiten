@@ -1,4 +1,4 @@
-# Gebets-Zeiten.de
+# Gebets-Zeit.de
 
 Statische Website (Astro) mit Gebetszeiten für über 1.000 Orte in Deutschland, Österreich und der Schweiz – auf Deutsch, Türkisch und Arabisch.
 Methoden: **MWL** (Standard), MWL 2009, Diyanet – eigene astronomische Berechnung (`src/lib/solar.ts`, `src/lib/engine.ts`).

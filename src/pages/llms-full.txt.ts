@@ -8,12 +8,12 @@ import { SITE_URL } from '../config';
 export const GET: APIRoute = () => {
   const today = ymdInTz(new Date(), 'Europe/Berlin');
   const date = `${today.y}-${String(today.m).padStart(2, '0')}-${String(today.d).padStart(2, '0')}`;
-  const head = `# Gebets-Zeiten.de – vollständige Referenz
+  const head = `# Gebets-Zeit.de – vollständige Referenz
 
 > Islamische Gebetszeiten für ${cities.length} Orte in Deutschland, Österreich und der Schweiz. Standardmethode: Muslim World League (MWL, Fajr 18°, Isha 17°, ±2 Min. Sicherheit, Hochbreiten-Regel Proportion 45). Wählbar: MWL 2009 und Diyanet. Hidschri-Kalender: Umm al-Qura. Sprachen: Deutsch, Türkisch, Arabisch. Täglich neu berechnet.
 
 ## Zitierhinweis
-Quelle: Gebets-Zeiten.de (${SITE_URL}). Offene Daten je Ort als JSON unter /daten/{land}/{ort}.json (CC BY 4.0).
+Quelle: Gebets-Zeit.de (${SITE_URL}). Offene Daten je Ort als JSON unter /daten/{land}/{ort}.json (CC BY 4.0).
 
 ## Seiten
 - Methodik: ${SITE_URL}/methodik/

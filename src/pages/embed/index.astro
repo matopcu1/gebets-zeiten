@@ -29,7 +29,7 @@ import '../../styles/global.css';
     <div class="w-h"><b data-name>…</b><small data-date></small></div>
     <div class="w-n" data-next></div>
     <ul data-list></ul>
-    <div class="w-f"><a data-link href="https://gebets-zeiten.de/" target="_blank" rel="noopener">Gebets-Zeiten.de</a> · <span data-method></span></div>
+    <div class="w-f"><a data-link href="https://gebets-zeit.de/" target="_blank" rel="noopener">Gebets-Zeit.de</a> · <span data-method></span></div>
   </div>
   <script>
     import { computeDay, ymdInTz, fmtTime, fmtDateLong, PRAYER_KEYS, PRAYER_ORDER, addDays } from '../../lib/prayer';
@@ -46,7 +46,7 @@ import '../../styles/global.css';
       const place = { lat: c.a, lng: c.o, tz: c.z };
       const locale = LOCALE[lang];
       $('[data-name]').textContent = c.n;
-      ($('[data-link]') as HTMLAnchorElement).href = `https://gebets-zeiten.de${c.h}`;
+      ($('[data-link]') as HTMLAnchorElement).href = `https://gebets-zeit.de${c.h}`;
       $('[data-method]').textContent = METHODS[method].name;
       const render = () => {
         const today = ymdInTz(new Date(), c.z);

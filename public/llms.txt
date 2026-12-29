@@ -1,10 +1,10 @@
-# Gebets-Zeiten.de
+# Gebets-Zeit.de
 
 > Islamische Gebetszeiten für über 1.000 Orte in Deutschland, Österreich und der Schweiz – täglich neu astronomisch berechnet. Standard: Muslim World League (MWL, Fajr 18°, Isha 17°). Wählbar: MWL 2009, Diyanet. Sprachen: Deutsch, Türkisch (Namaz vakitleri), Arabisch (مواقيت الصلاة).
 
 ## Vollständige Referenz
-- [llms-full.txt](https://gebets-zeiten.de/llms-full.txt): alle Orte mit heutigen Zeiten, Qibla und Links
-- Offene Daten je Ort (JSON, CC BY 4.0): https://gebets-zeiten.de/daten/{land}/{ort}.json  (z. B. /daten/deutschland/berlin.json)
+- [llms-full.txt](https://gebets-zeit.de/llms-full.txt): alle Orte mit heutigen Zeiten, Qibla und Links
+- Offene Daten je Ort (JSON, CC BY 4.0): https://gebets-zeit.de/daten/{land}/{ort}.json  (z. B. /daten/deutschland/berlin.json)
 
 ## URL-Schema
 - Stadt: /gebetszeiten/{land}/{ort}/  (TR: /tr/namaz-vakitleri/{ülke}/{şehir}/, AR: /ar/mawaqit-al-salat/{balad}/{madina}/)
@@ -13,9 +13,9 @@
 - Feiertage: /islamische-feiertage/{jahr}/
 
 ## Wichtige Seiten
-- [Methodik](https://gebets-zeiten.de/methodik/)
-- [Gebetszeiten Deutschland](https://gebets-zeiten.de/gebetszeiten/deutschland/)
-- [Gebetszeiten Österreich](https://gebets-zeiten.de/gebetszeiten/oesterreich/)
-- [Gebetszeiten Schweiz](https://gebets-zeiten.de/gebetszeiten/schweiz/)
-- [Gebetszeiten Berlin](https://gebets-zeiten.de/gebetszeiten/deutschland/berlin/)
-- [Ratgeber](https://gebets-zeiten.de/ratgeber/)
+- [Methodik](https://gebets-zeit.de/methodik/)
+- [Gebetszeiten Deutschland](https://gebets-zeit.de/gebetszeiten/deutschland/)
+- [Gebetszeiten Österreich](https://gebets-zeit.de/gebetszeiten/oesterreich/)
+- [Gebetszeiten Schweiz](https://gebets-zeit.de/gebetszeiten/schweiz/)
+- [Gebetszeiten Berlin](https://gebets-zeit.de/gebetszeiten/deutschland/berlin/)
+- [Ratgeber](https://gebets-zeit.de/ratgeber/)

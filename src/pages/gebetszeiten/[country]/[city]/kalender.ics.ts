@@ -18,7 +18,7 @@ export const GET: APIRoute = ({ props }) => {
   const now = stamp(new Date());
   const url = new URL(cityPath('de', city), SITE_URL).href;
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gebets-Zeiten.de//Gebetszeiten//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gebets-Zeit.de//Gebetszeiten//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     `X-WR-CALNAME:Gebetszeiten ${city.name}`, `X-WR-TIMEZONE:${city.tz}`, 'REFRESH-INTERVAL;VALUE=DURATION:P1D', 'X-PUBLISHED-TTL:P1D',
   ];
   for (let i = 0; i < 30; i++) {
@@ -26,7 +26,7 @@ export const GET: APIRoute = ({ props }) => {
     const t = computeDay(place, d);
     for (const k of PRAYER_ORDER) {
       const start = t[k];
-      lines.push('BEGIN:VEVENT', `UID:${city.id}-${d.y}${d.m}${d.d}-${k}@gebets-zeiten.de`, `DTSTAMP:${now}`,
+      lines.push('BEGIN:VEVENT', `UID:${city.id}-${d.y}${d.m}${d.d}-${k}@gebets-zeit.de`, `DTSTAMP:${now}`,
         `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(start.getTime() + 15 * 60000))}`,
         `SUMMARY:${PRAYER_NAMES.de[k][0]} (${city.name})`, `DESCRIPTION:Gebetszeit nach MWL – ${url}`, `URL:${url}`, 'TRANSP:TRANSPARENT',
         'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${PRAYER_NAMES.de[k][0]} in 10 Minuten`, 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT');

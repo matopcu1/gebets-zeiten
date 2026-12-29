@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { SITE_NAME, CONTACT_EMAIL } from '../config';
 import { cities } from '../data/cities';
 ---
-<Base lang="de" title={`Über uns – ${SITE_NAME}`} description="Wer hinter Gebets-Zeiten.de steht, warum es die Seite gibt und wie wir arbeiten."
+<Base lang="de" title={`Über uns – ${SITE_NAME}`} description="Wer hinter Gebets-Zeit.de steht, warum es die Seite gibt und wie wir arbeiten."
   breadcrumbs={[{ name: 'Startseite', href: '/' }, { name: 'Über uns', href: '/ueber-uns/' }]}
   jsonLd={[{ '@context': 'https://schema.org', '@type': 'AboutPage', name: `Über ${SITE_NAME}` }]}>
   <article class="prose">

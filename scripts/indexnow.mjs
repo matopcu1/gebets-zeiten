@@ -3,7 +3,7 @@
 // (Wirkt bei Bing, Yandex, Seznam, Naver – Google nutzt IndexNow nicht.)
 import fs from 'node:fs';
 
-const HOST = 'gebets-zeiten.de';
+const HOST = 'gebets-zeit.de';
 const KEY = 'a3f9c1e7b24d4a68b05e9d71c3f2a8e4';
 const dir = 'dist';
 

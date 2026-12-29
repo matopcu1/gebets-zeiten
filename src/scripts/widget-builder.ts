@@ -1,7 +1,7 @@
 /** Widget-Generator: Stadt suchen, Optionen wählen, Einbettungscode erzeugen. */
 const root = document.getElementById('widget-builder');
 if (root) {
-  const SITE = location.origin.includes('localhost') ? location.origin : 'https://gebets-zeiten.de';
+  const SITE = location.origin.includes('localhost') ? location.origin : 'https://gebets-zeit.de';
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const input = $<HTMLInputElement>('[data-wb-city]');
   const list = $<HTMLUListElement>('[data-wb-results]');
@@ -23,7 +23,7 @@ if (root) {
     const src = `${SITE}/embed/?c=${encodeURIComponent(cur.k)}&l=${lang}&m=${methodSel.value}`;
     frame.src = src;
     const label = lang === 'tr' ? `${cur.n} namaz vakitleri` : lang === 'ar' ? `مواقيت الصلاة في ${cur.n}` : `Gebetszeiten ${cur.n}`;
-    code.value = `<iframe src="${src}" title="${label}" loading="lazy" style="width:100%;max-width:360px;height:330px;border:0"></iframe>\n<p style="font:12px sans-serif;margin:4px 0"><a href="${SITE}${cur.h}">${label}</a> – Gebets-Zeiten.de</p>`;
+    code.value = `<iframe src="${src}" title="${label}" loading="lazy" style="width:100%;max-width:360px;height:330px;border:0"></iframe>\n<p style="font:12px sans-serif;margin:4px 0"><a href="${SITE}${cur.h}">${label}</a> – Gebets-Zeit.de</p>`;
   };
 
   input.addEventListener('input', async () => {
