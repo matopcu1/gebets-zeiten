@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, CONTACT_EMAIL } from '../config';
+import { SITE_NAME } from '../config';
 import { cities } from '../data/cities';
 ---
 <Base lang="de" title={`Über uns – ${SITE_NAME}`} description="Wer hinter Gebets-Zeit.de steht, warum es die Seite gibt und wie wir arbeiten."
@@ -17,7 +17,7 @@ import { cities } from '../data/cities';
       <li><strong>Datensparsam:</strong> keine Cookies, dein Standort bleibt im Browser.</li>
     </ul>
     <h2>Für Moscheen und Vereine</h2>
-    <p>Mit unserem kostenlosen <a href="/widget/">Widget</a> zeigst du die Gebetszeiten deiner Stadt auf deiner eigenen Webseite. Du möchtest, dass wir die Zeiten deiner Moschee gegenprüfen? <a href={`mailto:${CONTACT_EMAIL}`}>Schreib uns</a>.</p>
+    <p>Mit unserem kostenlosen <a href="/widget/">Widget</a> zeigst du die Gebetszeiten deiner Stadt auf deiner eigenen Webseite.</p>
     {/* TODO: Name/Team, Hintergrund und ggf. beratende Gelehrte bzw. Partner-Moschee ergänzen – stärkt E-E-A-T */}
   </article>
 </Base>

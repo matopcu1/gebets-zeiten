@@ -82,7 +82,7 @@ export function allPages(): PageEntry[] {
     }
   }
   for (const y of holidayYears()) add((l) => holidaysPath(l, y), 0.8, 'weekly');
-  for (const p of ['/methodik/', '/ueber-uns/', '/kontakt/', '/widget/', '/ratgeber/', ...GUIDES.map((g) => `/ratgeber/${g}/`)]) out.push({ path: p, priority: 0.5, changefreq: 'monthly' });
+  for (const p of ['/methodik/', '/ueber-uns/', '/widget/', '/ratgeber/', ...GUIDES.map((g) => `/ratgeber/${g}/`)]) out.push({ path: p, priority: 0.5, changefreq: 'monthly' });
   return out;
 }
 export const GUIDES = ['mwl-oder-diyanet', 'isha-im-sommer', 'qibla-bestimmen', 'gebetszeiten-erklaert'];
