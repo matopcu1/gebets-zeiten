@@ -4,7 +4,7 @@ import '../styles/fx.css';
 import '../styles/fx-interactive.css';
 import { SITE_NAME, SITE_URL } from '../config';
 import { LANGS, LANG_LABEL, DIR, OG_LOCALE, type Lang } from '../i18n/ui';
-import { home, countryPath, holidaysPath, holidayYears } from '../lib/routes';
+import { home, countryPath, holidaysPath, holidayYears, defaultManifestPath } from '../lib/routes';
 import { PAGES } from '../i18n/pages';
 import { CONTENT } from '../i18n/content';
 
@@ -21,8 +21,29 @@ interface Props {
   image?: string;
   /** Seite nicht indexieren (dünne Inhalte, Einbettungen) */
   noindex?: boolean;
+  /** Web-App-Manifest (stadtspezifisch auf Stadtseiten) */
+  manifest?: string;
+  /** Kurzname für das App-Symbol auf dem Home-Bildschirm */
+  appTitle?: string;
 }
-const { lang, title, description, jsonLd = [], geo, breadcrumbs, alternates = {}, image = '/og/default.png', noindex = false } = Astro.props;
+const DEFAULT_APP_TITLE: Record<Lang, string> = {
+  de: 'Gebetszeiten',
+  tr: 'Namaz Vakitleri',
+  ar: 'مواقيت الصلاة',
+};
+const {
+  lang,
+  title,
+  description,
+  jsonLd = [],
+  geo,
+  breadcrumbs,
+  alternates = {},
+  image = '/og/default.png',
+  noindex = false,
+  manifest = defaultManifestPath(lang),
+  appTitle = DEFAULT_APP_TITLE[lang],
+} = Astro.props;
 const P = PAGES[lang];
 const site = Astro.site ?? new URL(SITE_URL);
 const abs = (p: string) => new URL(p, site).href;
@@ -40,10 +61,9 @@ if (breadcrumbs?.length) {
 const alt = Object.entries(alternates) as [Lang, string][];
 ---
 <!doctype html>
-<html lang={lang} dir={DIR[lang]}>
+<html lang={lang} dir={DIR[lang]} class="fx">
   <head>
     <meta charset="utf-8" />
-    <script is:inline>(function(){try{var q=new URLSearchParams(location.search).get("fx");if(q!==null)localStorage.setItem("gz-fx",q==="0"?"0":"1");if(localStorage.getItem("gz-fx")!=="0")document.documentElement.classList.add("fx")}catch(e){}})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -53,7 +73,10 @@ const alt = Object.entries(alternates) as [Lang, string][];
     <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-snippet:-1,max-image-preview:large'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href={manifest} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={appTitle} />
     <meta name="theme-color" content="#d42a3c" />
     <meta name="google-site-verification" content="bSmJmr348zRwFqe-sPwUHN_NxY-0G1j1wacsrfgPVdI" />
     <meta name="msvalidate.01" content="F82322F33DA6C1A885AF2434418D3EEC" />

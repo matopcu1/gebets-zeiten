@@ -6,7 +6,7 @@ import MethodInfo from './MethodInfo.astro';
 import MethodPicker from './MethodPicker.astro';
 import CityExtras from './CityExtras.astro';
 import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
-import { home, countryPath, statePath, cityPath, ogPath, alt } from '../lib/routes';
+import { home, countryPath, statePath, cityPath, ogPath, manifestPath, alt } from '../lib/routes';
 import { PRAYER_KEYS, computeDay, fmtTime, formatDay, ymdInTz, addDays, isoDate, fmtDateLong, fmtDayMonth, hijriLong, type PrayerKey } from '../lib/prayer';
 import { buildRamadan } from '../lib/ramadan-info';
 import { LOCALE, PRAYER_NAMES, UI, type Lang } from '../i18n/ui';
@@ -77,6 +77,8 @@ const jsonLd = [
   jsonLd={jsonLd}
   alternates={alternates}
   image={ogPath(city)}
+  manifest={manifestPath(lang, city)}
+  appTitle={name}
   noindex={!city.indexable}
   geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
   breadcrumbs={[

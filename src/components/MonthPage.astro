@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import MethodPicker from './MethodPicker.astro';
 import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
 import { PRAYER_KEYS, monthRows, monthLabel, fmtDayMonth, isoDate, ymdInTz } from '../lib/prayer';
-import { home, countryPath, cityPath, monthPath, monthList, ogPath, alt } from '../lib/routes';
+import { home, countryPath, cityPath, monthPath, monthList, ogPath, manifestPath, alt } from '../lib/routes';
 import { LOCALE, PRAYER_NAMES, type Lang } from '../i18n/ui';
 import { CONTENT } from '../i18n/content';
 import { PAGES } from '../i18n/pages';
@@ -28,7 +28,7 @@ const names = PRAYER_NAMES[lang];
 const title = P.month.title(name, mon);
 const description = P.month.description(name, mon, first.fajr, first.maghrib, last.fajr, last.maghrib);
 ---
-<Base lang={lang} title={title} description={description} alternates={alt((l) => monthPath(l, city, y, m))} image={ogPath(city)} noindex={!city.indexable}
+<Base lang={lang} title={title} description={description} alternates={alt((l) => monthPath(l, city, y, m))} image={ogPath(city)} manifest={manifestPath(lang, city)} appTitle={name} noindex={!city.indexable}
   geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
   jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebPage', name: P.month.h1(name, mon), description, inLanguage: lang,
     about: { '@type': 'Place', name, geo: { '@type': 'GeoCoordinates', latitude: city.lat, longitude: city.lng } } }]}

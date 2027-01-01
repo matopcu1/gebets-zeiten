@@ -40,9 +40,6 @@ Außerdem: `/ratgeber/…`, `/methodik/`, `/ueber-uns/`, `/widget/`, `/embed/` (
 ## Schutz vor dünnen Seiten
 `City.indexable` (in `src/data/cities.ts`): Orte darunter erhalten `noindex` und fehlen in der Sitemap. Derzeit ab 10.000 Einwohnern – beim Ausbau auf alle Dörfer anpassen.
 
-## Vorschau-Design
-Effekte (Tag-Simulator, 3D-Karten …) hängen an `<html class="fx">` – Umschalter unten links bzw. `?fx=0` / `?fx=1`.
-
 ## TODO vor Livegang
 - Social-Profile/Wikidata in `SAME_AS` (`src/config.ts`)
 - Hosting + nächtlicher Neubau (GitHub Actions + Pages)

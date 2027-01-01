@@ -45,6 +45,8 @@ export const icsPath = (c: Pick<City, 'country' | 'slug'>) => `${cityPath('de', 
 export const dataPath = (c: Pick<City, 'country' | 'slug'>) => `/daten/${COUNTRY_SLUG[c.country].de}/${c.slug}.json`;
 export const holidaysPath = (l: Lang, y: number) => ({ de: `/islamische-feiertage/${y}/`, tr: `/tr/dini-gunler/${y}/`, ar: `/ar/al-munasabat/${y}/` })[l];
 export const ogPath = (c: City) => (c.tier === 'A' ? `/og/${c.country.toLowerCase()}-${c.slug}.png` : '/og/default.png');
+export const defaultManifestPath = (l: Lang) => (l === 'de' ? '/manifest.webmanifest' : `/manifests/${l}.webmanifest`);
+export const manifestPath = (l: Lang, c: Pick<City, 'country' | 'slug'>) => `/manifests/${l}/${c.country.toLowerCase()}-${c.slug}.webmanifest`;
 
 export const countryFromSlug = (l: Lang, s: string) => COUNTRIES.find((cc) => COUNTRY_SLUG[cc][l] === s);
 

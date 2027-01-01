@@ -1,20 +1,6 @@
 /* =========================================================================
-   VORSCHAU „Neues Design“ – nur aktiv mit <html class="fx">
+   Design-Effekte: Himmelsverlauf, 3D-Karten, Halbmond-Hero & Animationen
    ========================================================================= */
-
-/* ---------- Umschalter (immer sichtbar) ---------- */
-.fx-toggle {
-  position: fixed; left: 14px; bottom: 14px; z-index: 50;
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  font: 500 0.8rem/1 system-ui, sans-serif; color: var(--ink);
-  background: rgb(255 255 255 / 0.9); backdrop-filter: blur(10px);
-  border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 0.9rem;
-  box-shadow: 0 6px 20px rgb(60 20 25 / 0.12); cursor: pointer;
-}
-.fx-toggle strong { color: var(--red); }
-.fx-dot { width: 8px; height: 8px; border-radius: 50%; background: #bbb; }
-.fx .fx-dot { background: var(--red); box-shadow: 0 0 0 0 rgb(212 42 60 / 0.5); animation: fxPing 2s infinite; }
-@keyframes fxPing { 70% { box-shadow: 0 0 0 8px rgb(212 42 60 / 0); } 100% { box-shadow: 0 0 0 0 rgb(212 42 60 / 0); } }
 
 /* ---------- Seitenhintergrund: sanfter Farbverlauf ---------- */
 .fx body {
@@ -164,11 +150,9 @@
   .fx *, .fx *::before, .fx *::after { animation: none !important; transition: none !important; }
   .fx .reveal { opacity: 1; transform: none; }
 }
-@media print { .fx-toggle, .fx-arc, .fx-progress, .fx-orb, .fx-stars { display: none !important; } }
+@media print { .fx-arc, .fx-progress, .fx-orb, .fx-stars { display: none !important; } }
 
 /* Feinschliff Mobil */
 @media (max-width: 760px) {
-  .fx-toggle { left: 8px; bottom: 8px; padding: 0.4rem 0.65rem; font-size: 0.72rem; opacity: 0.85; }
-  .fx-long { display: none; }
   .fx-orb { width: 84px; height: 84px; top: -18px; right: -4px; opacity: 0.55; }
 }

@@ -4,7 +4,7 @@ import Faq from './Faq.astro';
 import QiblaSection from './QiblaSection.astro';
 import { cityName, COUNTRY_NAMES, nearby, type City } from '../data/cities';
 import { qiblaBearing, distanceKm, KAABA } from '../lib/prayer';
-import { home, countryPath, cityPath, qiblaPath, ogPath, alt } from '../lib/routes';
+import { home, countryPath, cityPath, qiblaPath, ogPath, manifestPath, alt } from '../lib/routes';
 import { QIBLA_TEXT, type Lang } from '../i18n/ui';
 import { CONTENT } from '../i18n/content';
 import { PAGES } from '../i18n/pages';
@@ -31,7 +31,7 @@ const jsonLd = [
 ];
 ---
 <Base lang={lang} title={P.qibla.title(name, degS)} description={P.qibla.description(name, degS, dir, km)} jsonLd={jsonLd}
-  alternates={alt((l) => qiblaPath(l, city))} image={ogPath(city)} noindex={!city.indexable}
+  alternates={alt((l) => qiblaPath(l, city))} image={ogPath(city)} manifest={manifestPath(lang, city)} appTitle={name} noindex={!city.indexable}
   geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
   breadcrumbs={[
     { name: C.breadcrumbHome, href: home(lang) },

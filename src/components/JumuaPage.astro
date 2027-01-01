@@ -4,7 +4,7 @@ import Faq from './Faq.astro';
 import MethodPicker from './MethodPicker.astro';
 import { cityName, COUNTRY_NAMES, type City } from '../data/cities';
 import { dayRow, ymdInTz, addDays, fmtDateLong } from '../lib/prayer';
-import { home, countryPath, cityPath, jumuaPath, ogPath, alt } from '../lib/routes';
+import { home, countryPath, cityPath, jumuaPath, ogPath, manifestPath, alt } from '../lib/routes';
 import { LOCALE, type Lang } from '../i18n/ui';
 import { CONTENT } from '../i18n/content';
 import { PAGES } from '../i18n/pages';
@@ -24,7 +24,7 @@ const nextTime = fridays[0].times.dhuhr;
 const faq = P.jumua.faq(name, nextTime);
 const description = P.jumua.description(name, nextDate, nextTime);
 ---
-<Base lang={lang} title={P.jumua.title(name)} description={description} alternates={alt((l) => jumuaPath(l, city))} image={ogPath(city)} noindex={!city.indexable}
+<Base lang={lang} title={P.jumua.title(name)} description={description} alternates={alt((l) => jumuaPath(l, city))} image={ogPath(city)} manifest={manifestPath(lang, city)} appTitle={name} noindex={!city.indexable}
   geo={{ lat: city.lat, lng: city.lng, placename: city.name, region: city.regionCode }}
   jsonLd={[
     { '@context': 'https://schema.org', '@type': 'WebPage', name: P.jumua.h1(name), description, inLanguage: lang },

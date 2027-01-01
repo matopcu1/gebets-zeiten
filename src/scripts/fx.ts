@@ -1,27 +1,9 @@
 /**
- * VORSCHAU „Neues Design“ – Effekte, Animationen, 3D.
- * Alles hängt an <html class="fx">. Ohne diese Klasse ändert sich nichts.
- * Ein-/Ausschalten: Knopf unten links oder URL ?fx=1 / ?fx=0.
+ * Interaktives Design – Tageszeit-Himmel, Tag-Simulator, 3D-Karten & Animationen.
  */
 
-const KEY = 'gz-fx';
-const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(pointer: fine)').matches;
-
-/* ---------- Umschalter ---------- */
-function addToggle() {
-  const on = html.classList.contains('fx');
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'fx-toggle no-print';
-  b.innerHTML = `<span class="fx-dot" aria-hidden="true"></span><span class="fx-long">Neues Design </span>Vorschau: <strong>${on ? 'An' : 'Aus'}</strong>`;
-  b.addEventListener('click', () => {
-    try { localStorage.setItem(KEY, on ? '0' : '1'); } catch { /* */ }
-    location.reload();
-  });
-  document.body.appendChild(b);
-}
 
 /* ---------- Helfer ---------- */
 const timeOf = (root: ParentNode, k: string): number | null => {
@@ -137,8 +119,7 @@ function heroOrb() {
 
 /* ---------- Start ---------- */
 function init() {
-  addToggle();
-  if (!html.classList.contains('fx')) return;
+  try { localStorage.removeItem('gz-fx'); } catch { /* */ }
   enhanceToday();
   tilt('.today .card', 12);
   tilt('.geo-box', 4);

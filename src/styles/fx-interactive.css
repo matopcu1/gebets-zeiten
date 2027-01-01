@@ -1,6 +1,6 @@
 
 /* =========================================================================
-   Interaktiv: Tag-Simulator, 3D-Globus, Qibla-Kompass (nur Vorschau)
+   Interaktiv: Tag-Simulator, 3D-Globus, Qibla-Kompass
    ========================================================================= */
 html:not(.fx) .fx-only { display: none !important; }
 .fx .fx-arc, .fx .fx-progress { display: none; }
